@@ -1,0 +1,139 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap");
+
+/* UI template — the only CSS file to load. Every value lives here. */
+
+/* ================= settings ================= */
+:root {
+  /* page */
+  --bg: #1c1c1e;
+  /* text */
+  --font: "Inter", "Noto Sans JP", sans-serif;
+  --size-title: 17px;
+  --size-body: 15px;
+  --size-sub: 13px;
+  --line-height: 1.5;
+  --text-primary: #f2f2f4;
+  --text-body: rgba(255, 255, 255, 0.9);
+  --text-sub: rgba(255, 255, 255, 0.6);
+  /* size: set these two by hand; every radius is calculated from them */
+  --button-height: 34px;
+  --space-window: 16px;
+  --radius-button: calc(var(--button-height) / 2);                 /* button ends are half circles */
+  --radius-window: calc(var(--radius-button) + var(--space-window)); /* window corner is concentric with a button inside it */
+}
+
+/* ================= roles ================= */
+/* One role = one hue. A role sets: --r-base (window surface), --r-glow (light on the window),
+   --h and --button-chroma (coloured button). Gray is the common role and the default. */
+:root, .role-gray { --h: 0; --button-chroma: 0; --r-base: oklch(0.37 0 0); --r-glow: oklch(0.88 0 0); } /* グレー */
+.role-red    { --h: 20; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 20); --r-glow: oklch(0.72 0.15 20); } /* 赤 */
+.role-orange { --h: 55; --button-chroma: 0.16; --r-base: oklch(0.37 0.0368 55); --r-glow: oklch(0.8 0.1 55); } /* オレンジ */
+.role-yellow { --h: 100; --button-chroma: 0.16; --r-base: oklch(0.37 0.0416 100); --r-glow: oklch(0.88 0.14 100); } /* 黄 */
+.role-lime   { --h: 128; --button-chroma: 0.16; --r-base: oklch(0.37 0.04 128); --r-glow: oklch(0.8 0.1 128); } /* 黄緑 */
+.role-green  { --h: 150; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 150); --r-glow: oklch(0.8 0.1 150); } /* 緑 */
+.role-sky    { --h: 205; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 205); --r-glow: oklch(0.8 0.1 205); } /* 水色 */
+.role-blue   { --h: 262; --button-chroma: 0.16; --r-base: oklch(0.37 0.0288 262); --r-glow: oklch(0.8 0.1 262); } /* 青 */
+.role-purple { --h: 305; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 305); --r-glow: oklch(0.8 0.1 305); } /* 紫 */
+.role-pink   { --h: 340; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 340); --r-glow: oklch(0.8 0.11 340); } /* ピンク */
+
+/* ================= page ================= */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-body);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: var(--line-height);
+  -webkit-font-smoothing: antialiased;
+}
+.text-sub { color: var(--text-sub); font-size: var(--size-sub); }
+
+/* ================= window (not glass) ================= */
+/* Lit, not an object: its own colour glows softly from the top-left and it darkens toward the bottom-right.
+   No border, no rim light, no shadow. Content is not clipped, so menus and popovers can stick out. */
+.region {
+  position: relative;
+  box-sizing: border-box;
+  background:
+    radial-gradient(90% 70% at 0% 0%, color-mix(in oklch, var(--r-glow) 16%, transparent), transparent 60%),
+    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,0.05), rgba(255,255,255,0) 55%),
+    radial-gradient(120% 100% at 100% 100%, rgba(0,0,0,0.22), rgba(0,0,0,0) 55%),
+    var(--r-base);
+  border-radius: var(--radius-window);
+  padding: var(--space-window);
+}
+.region-title { color: var(--text-primary); font-size: var(--size-title); font-weight: 700; }
+/* a scrolling area inside a window: cut to the window's rounded corners */
+.region-scroll { overflow: auto; border-radius: var(--radius-window); }
+
+/* ================= buttons (glass: only things you can press are glass) ================= */
+/* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own. */
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-sizing: border-box; height: var(--button-height); padding: 0 14px; border-radius: var(--radius-button);
+  position: relative; overflow: hidden; vertical-align: middle;
+  font: inherit; font-weight: 400; color: var(--text-primary); text-decoration: none;
+  cursor: pointer; white-space: nowrap; border: 0;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgba(255,255,255,0.12), rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025) 75%);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+/* icon only: a circle */
+.btn-icon { width: var(--button-height); padding: 0; }
+/* edge: a 1px rim that shines at the top-left and bottom-right and stays faint elsewhere */
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from 315deg,
+    rgba(255,255,255,0.27) 0deg, rgba(255,255,255,0.12) 28deg, rgba(255,255,255,0.12) 152deg,
+    rgba(255,255,255,0.16) 180deg, rgba(255,255,255,0.12) 208deg, rgba(255,255,255,0.12) 332deg,
+    rgba(255,255,255,0.27) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* coloured button: at most one per window. The window's role hue, medium lightness, high saturation, lit from the top-left.
+   Two soft glints at the top-left and bottom-right ends, kept off the label. */
+.btn-fill {
+  color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  background: linear-gradient(135deg, oklch(0.64 var(--button-chroma) var(--h)), oklch(0.50 calc(var(--button-chroma) * 0.9) var(--h)));
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+}
+.btn-fill::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; filter: blur(5px);
+  background:
+    radial-gradient(18px 10px at 12px 6px, rgba(255,255,255,0.32), transparent 70%),
+    radial-gradient(18px 10px at calc(100% - 12px) calc(100% - 6px), rgba(255,255,255,0.22), transparent 70%);
+}
+.btn-fill::after {
+  background: conic-gradient(from 315deg,
+    rgba(255,255,255,0.43) 0deg, rgba(255,255,255,0.16) 28deg, rgba(255,255,255,0.16) 152deg,
+    rgba(255,255,255,0.27) 180deg, rgba(255,255,255,0.16) 208deg, rgba(255,255,255,0.16) 332deg,
+    rgba(255,255,255,0.43) 360deg);
+}
+
+/* selected tab / chip: filled white, label inverted. Colour means "press", white means "chosen". */
+:is(.tab, .chip).is-on { background: rgba(255,255,255,0.92); color: #161618; box-shadow: none; text-shadow: none; }
+
+/* can't press: not floating glass. No reflection, glint or shadow; a flat faint surface, one even thin line, dimmed label. */
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip):is(:disabled, .is-disabled) {
+  cursor: not-allowed; text-shadow: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.38);
+}
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip):is(:disabled, .is-disabled)::before,
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip):is(:disabled, .is-disabled)::after { display: none; }
+.btn-fill:is(:disabled, .is-disabled) {
+  background: color-mix(in oklch, oklch(0.55 var(--button-chroma) var(--h)) 22%, transparent);
+  color: rgba(255,255,255,0.45);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, oklch(0.6 var(--button-chroma) var(--h)) 28%, transparent);
+}
+
+/* ================= floating controls ================= */
+/* Wrap controls that float over content in .float. Their glass gets a light blur only;
+   lens.js adds the edge refraction in Chrome / Edge. */
+.float :is(.btn, .btn-icon, .tab, .chip):not(.btn-fill):not(:disabled):not(.is-disabled) {
+  backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
+}
