@@ -1,6 +1,6 @@
 # UIテンプレート（名前未定）
 
-暗いグレーの土台に役割ごとの色を乗せ、押せるものだけをリキッドガラスにする、Webアプリ用のUIテンプレート。
+暗いグレーの土台に役割ごとの色を乗せる、自作Webアプリ用のUIテンプレート。
 CSS（`bundle.css`）と、AIに読ませるスキル（`SKILL.md`）のセット。
 
 ## 使い方（AIに組ませる）
@@ -20,13 +20,11 @@ git -C ~/.claude/skills/ui-template pull
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/bundle.css">
-<script src="https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/lens.js"></script>
 ```
 
 ## 読み込み（ファイルをプロジェクトに置く場合）
 
 `bundle.css` を1つ読み込むだけ。色・文字・大きさの設定もフォント（Inter と Noto Sans JP）も、すべてこの中に入っている。
-中身の上に浮かせるボタンを使うときは、`lens.js` も読み込む。
 
 ```html
 <link rel="stylesheet" href="bundle.css">
@@ -38,27 +36,16 @@ git -C ~/.claude/skills/ui-template pull
   <button class="btn-fill">翻訳する</button>
 </section>
 
-<!-- 中身の上に浮かせる操作の並び -->
-<div class="float">
-  <button class="tab is-on">原文</button>
-  <button class="tab">要約</button>
-  <button class="btn-icon" aria-label="検索">⌕</button>
-</div>
 
-<script src="lens.js"></script>
 ```
 
 ## 守ること
 
 - ウィンドウ1つに、役割の色を1つつける（`region role-◯◯`）
-- 押せるものだけをガラスにする。ウィンドウや本文はガラスにしない
 - 本文には下地をつけない。ウィンドウに直接置く
-- ガラスの部品の上に、さらにガラスの部品を重ねない
 - 色つきボタン（`.btn-fill`）は、1つのウィンドウに1つまで
-- それ以外のボタンは `.btn`（色をつけない透明なガラス）
+- それ以外のボタンは `.btn`（色をつけないボタン）
 - タブやチップで選んでいるものは `.is-on`
-- 中身の上に浮かせる操作の並びは `.float` で囲む。中のボタンに、縁で後ろが歪むガラスがかかる
-- `.float` は浮いている操作の並びにだけ使う。リストの行など数が増えるものには使わない（重くなる）
 - 説明を補足するセカンダリラベルは非推奨。配置で説明・理解させられないのはレイアウトの問題なので、ラベルを足すのではなく配置を直す
 - 大きさを変えるときは、`--button-height` と `--space-window` だけを変える。角の丸さは自動で計算される
 
@@ -96,6 +83,5 @@ git -C ~/.claude/skills/ui-template pull
 | `.btn-icon` | アイコンだけのボタン（正円） |
 | `.tab` / `.chip` | タブ・チップ。選んでいるものに `.is-on` |
 | `disabled` / `.is-disabled` | 押せない状態（どのボタンにも使える） |
-| `.float` | 中身の上に浮かせる操作の並び。中のボタンの縁で後ろが歪む（Chrome・Edge のみ。ほかのブラウザでは薄いぼかしだけになる） |
 
 ボタンはすべて `<button>` でも `<a>` でも使える。

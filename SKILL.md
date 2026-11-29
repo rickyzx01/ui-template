@@ -1,6 +1,6 @@
 ---
 name: ui-template
-description: Use when building or restyling the UI of a web app (HTML/CSS, React, Vue, etc.) for this user, unless the project already has its own design system. Dark gray base, one colour per window by role, and Liquid Glass only on things you can press.
+description: Use when building or restyling the UI of a web app (HTML/CSS, React, Vue, etc.) for this user, unless the project already has its own design system. Dark gray base and one colour per window by role.
 ---
 
 # UIテンプレート
@@ -9,26 +9,18 @@ description: Use when building or restyling the UI of a web app (HTML/CSS, React
 
 ## 組み込み
 
-1. このスキルのフォルダにある `bundle.css` と `lens.js` を、プロジェクトの静的ファイルの場所（`public/` など）にコピーする。
-   - ネットワークから読めるなら、コピーせず次の2行でもよい:
-     `https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/bundle.css`
-     `https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/lens.js`
+1. このスキルのフォルダにある `bundle.css` を、プロジェクトの静的ファイルの場所（`public/` など）にコピーする。
+   - ネットワークから読めるなら、コピーせず `https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/bundle.css` を読み込んでもよい
 2. `bundle.css` をページで読み込む（色・文字・大きさ・フォントは全部この中にある。ほかのCSSファイルは要らない）。
-3. 中身の上に浮かせる操作の並び（`.float`）を使うときだけ、`lens.js` を `</body>` の直前で読み込む。
-4. `bundle.css` の中身は書き換えない。アプリ固有のレイアウトは別のCSSに書く。
+3. `bundle.css` の中身は書き換えない。アプリ固有のレイアウトは別のCSSに書く。
 
 ## 守ること
 
-
 - ウィンドウ1つに、役割の色を1つつける（`region role-◯◯`）
-- 押せるものだけをガラスにする。ウィンドウや本文はガラスにしない
 - 本文には下地をつけない。ウィンドウに直接置く
-- ガラスの部品の上に、さらにガラスの部品を重ねない
 - 色つきボタン（`.btn-fill`）は、1つのウィンドウに1つまで
-- それ以外のボタンは `.btn`（色をつけない透明なガラス）
+- それ以外のボタンは `.btn`（色をつけないボタン）
 - タブやチップで選んでいるものは `.is-on`
-- 中身の上に浮かせる操作の並びは `.float` で囲む。中のボタンに、縁で後ろが歪むガラスがかかる
-- `.float` は浮いている操作の並びにだけ使う。リストの行など数が増えるものには使わない（重くなる）
 - 説明を補足するセカンダリラベルは非推奨。配置で説明・理解させられないのはレイアウトの問題なので、ラベルを足すのではなく配置を直す
 - 大きさを変えるときは、`--button-height` と `--space-window` だけを変える。角の丸さは自動で計算される
 
@@ -66,15 +58,15 @@ description: Use when building or restyling the UI of a web app (HTML/CSS, React
 | `.btn-icon` | アイコンだけのボタン（正円） |
 | `.tab` / `.chip` | タブ・チップ。選んでいるものに `.is-on` |
 | `disabled` / `.is-disabled` | 押せない状態（どのボタンにも使える） |
-| `.float` | 中身の上に浮かせる操作の並び。中のボタンの縁で後ろが歪む（Chrome・Edge のみ。ほかのブラウザでは薄いぼかしだけになる） |
 
 ボタンはすべて `<button>` でも `<a>` でも使える。
 
 
 ## まだテンプレートにない部品
 
-入力欄、選ばれていないタブ・チップの見た目、リスト、タグ、トグル、グラフ、スクロールバー、押したとき・マウスを乗せたときの見た目は、まだ決まっていない。
-必要なときは上のルールに沿ってアプリ側で作る:
+次はまだ決まっていない。必要なときは上のルールに沿ってアプリ側で作る:
+ウィンドウの1pxの線（線をつけることは決定、色は未決定）、色をつけないボタンと押せない状態の見た目（`bundle.css` のものは仮）、入力欄、選ばれていないタブ・チップ、リスト、タグ、トグル、グラフ、スクロールバー、押したとき・マウスを乗せたときの見た目。
+
 - 色・角の丸さ・余白は `bundle.css` の変数（`--r-base` `--r-glow` `--h` `--radius-button` `--radius-window` `--space-window` `--text-sub` など）から取る。新しい色や数字を勝手に増やさない。
-- 押せるものはガラス（`.btn` と同じ見た目の考え方）、押せないものは平ら。
+- リキッドガラス（すりガラス、ぼかし、光る縁、歪み）は使わない。ユーザーが個別に指示したときだけ使う。
 - 文字は折り返す。ウィンドウからはみ出す要素を置かない。狭い画面でも崩れないようにする。
