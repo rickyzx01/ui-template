@@ -68,5 +68,4 @@ description: Use when building or restyling the UI of a web app (HTML/CSS, React
 ウィンドウの1pxの線（線をつけることは決定、色は未決定）、色をつけないボタンと押せない状態の見た目（`bundle.css` のものは仮）、入力欄、選ばれていないタブ・チップ、リスト、タグ、トグル、グラフ、スクロールバー、押したとき・マウスを乗せたときの見た目。
 
 - 色・角の丸さ・余白は `bundle.css` の変数（`--r-base` `--r-glow` `--h` `--radius-button` `--radius-window` `--space-window` `--text-sub` など）から取る。新しい色や数字を勝手に増やさない。
-- リキッドガラス（すりガラス、ぼかし、光る縁、歪み）は使わない。ユーザーが個別に指示したときだけ使う。
 - 文字は折り返す。ウィンドウからはみ出す要素を置かない。狭い画面でも崩れないようにする。
