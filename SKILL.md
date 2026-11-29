@@ -61,7 +61,6 @@ description: Use when building or restyling the UI of a web app (HTML/CSS, React
 
 ボタンはすべて `<button>` でも `<a>` でも使える。
 
-
 ## まだテンプレートにない部品
 
 次はまだ決まっていない。必要なときは上のルールに沿ってアプリ側で作る:

@@ -18,16 +18,12 @@ git -C ~/.claude/skills/ui-template pull
 
 ## 使い方（自分で読み込む）
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/bundle.css">
-```
-
-## 読み込み（ファイルをプロジェクトに置く場合）
-
-`bundle.css` を1つ読み込むだけ。色・文字・大きさの設定もフォント（Inter と Noto Sans JP）も、すべてこの中に入っている。
+`bundle.css` を1つ読み込むだけ。色・文字・大きさの設定もフォント（Inter と Noto Sans JP）も、すべてこの中に入っている。ファイルをプロジェクトに置くか、URLで読み込む。
 
 ```html
 <link rel="stylesheet" href="bundle.css">
+<!-- または -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rickyzx01/ui-template@main/bundle.css">
 
 <section class="region role-red">
   <div class="region-title">原文・翻訳</div>
@@ -35,8 +31,6 @@ git -C ~/.claude/skills/ui-template pull
   <button class="btn">コピー</button>
   <button class="btn-fill">翻訳する</button>
 </section>
-
-
 ```
 
 ## 守ること
