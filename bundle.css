@@ -18,9 +18,6 @@
   /* size */
   --button-height: 34px;
   --space-window: 16px;
-  /* corners are square everywhere */
-  --radius-button: 0;
-  --radius-window: 0;
 }
 
 /* ================= roles ================= */
@@ -55,18 +52,17 @@ body {
   position: relative;
   box-sizing: border-box;
   background: var(--r-base);
-  border-radius: var(--radius-window);
   padding: var(--space-window);
 }
 .region-title { color: var(--text-primary); font-size: var(--size-title); font-weight: 700; }
 /* a scrolling area inside a window */
-.region-scroll { overflow: auto; border-radius: var(--radius-window); }
+.region-scroll { overflow: auto; }
 
 /* ================= buttons ================= */
 /* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own. */
 :is(.btn, .btn-fill, .btn-icon, .tab, .chip) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  box-sizing: border-box; height: var(--button-height); padding: 0 16px; border-radius: var(--radius-button);
+  box-sizing: border-box; height: var(--button-height); padding: 0 16px;
   position: relative; vertical-align: middle;
   font: inherit; font-weight: 400; color: var(--text-primary); text-decoration: none;
   cursor: pointer; white-space: nowrap; border: 0;

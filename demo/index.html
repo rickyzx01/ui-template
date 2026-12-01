@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UIテンプレート 現状デモ（ダッシュボード）</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap");
+
+/* UI template — the only CSS file to load. Every value lives here. */
+
+/* ================= settings ================= */
+:root {
+  /* page */
+  --bg: #1c1c1e;
+  /* text */
+  --font: "Inter", "Noto Sans JP", sans-serif;
+  --size-title: 17px;
+  --size-body: 15px;
+  --size-sub: 13px;
+  --line-height: 1.5;
+  --text-primary: #f2f2f4;
+  --text-body: rgba(255, 255, 255, 0.9);
+  --text-sub: rgba(255, 255, 255, 0.6);
+  /* size */
+  --button-height: 34px;
+  --space-window: 16px;
+}
+
+/* ================= roles ================= */
+/* One role = one hue. A role sets: --r-base (window surface), --r-glow (a light tint of the role colour),
+   --h and --button-chroma (coloured button). Gray is the common role and the default. */
+:root, .role-gray { --h: 0; --button-chroma: 0; --r-base: oklch(0.37 0 0); --r-glow: oklch(0.88 0 0); } /* グレー */
+.role-red    { --h: 20; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 20); --r-glow: oklch(0.72 0.15 20); } /* 赤 */
+.role-orange { --h: 55; --button-chroma: 0.16; --r-base: oklch(0.37 0.0368 55); --r-glow: oklch(0.8 0.1 55); } /* オレンジ */
+.role-yellow { --h: 100; --button-chroma: 0.16; --r-base: oklch(0.37 0.0416 100); --r-glow: oklch(0.88 0.14 100); } /* 黄 */
+.role-lime   { --h: 128; --button-chroma: 0.16; --r-base: oklch(0.37 0.04 128); --r-glow: oklch(0.8 0.1 128); } /* 黄緑 */
+.role-green  { --h: 150; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 150); --r-glow: oklch(0.8 0.1 150); } /* 緑 */
+.role-sky    { --h: 205; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 205); --r-glow: oklch(0.8 0.1 205); } /* 水色 */
+.role-blue   { --h: 262; --button-chroma: 0.16; --r-base: oklch(0.37 0.0288 262); --r-glow: oklch(0.8 0.1 262); } /* 青 */
+.role-purple { --h: 305; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 305); --r-glow: oklch(0.8 0.1 305); } /* 紫 */
+.role-pink   { --h: 340; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 340); --r-glow: oklch(0.8 0.11 340); } /* ピンク */
+
+/* ================= page ================= */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-body);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: var(--line-height);
+  -webkit-font-smoothing: antialiased;
+}
+.text-sub { color: var(--text-sub); font-size: var(--size-sub); }
+
+/* ================= window ================= */
+/* A flat surface in the role colour. Content is not clipped, so menus and popovers can stick out. (A 1px solid line is decided; its colour is not yet.) */
+.region {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--r-base);
+  padding: var(--space-window);
+}
+.region-title { color: var(--text-primary); font-size: var(--size-title); font-weight: 700; }
+/* a scrolling area inside a window */
+.region-scroll { overflow: auto; }
+
+/* ================= buttons ================= */
+/* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own. */
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-sizing: border-box; height: var(--button-height); padding: 0 16px;
+  position: relative; vertical-align: middle;
+  font: inherit; font-weight: 400; color: var(--text-primary); text-decoration: none;
+  cursor: pointer; white-space: nowrap; border: 0;
+  /* provisional: plain look for buttons without colour (not decided yet) */
+  background: rgba(255,255,255,0.08);
+}
+/* icon only: a square */
+.btn-icon { width: var(--button-height); padding: 0; }
+
+/* coloured button: at most one per window. One flat colour: the window's role hue, medium lightness, high saturation. */
+.btn-fill {
+  color: #fff;
+  background: oklch(0.58 var(--button-chroma) var(--h));
+}
+
+/* selected tab / chip: filled white, label inverted. Colour means "press", white means "chosen". */
+:is(.tab, .chip).is-on { background: rgba(255,255,255,0.92); color: #161618; }
+
+/* can't press (provisional, not decided yet): faint surface, one thin line, dimmed label. */
+:is(.btn, .btn-fill, .btn-icon, .tab, .chip):is(:disabled, .is-disabled) {
+  cursor: not-allowed; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.38);
+}
+.btn-fill:is(:disabled, .is-disabled) {
+  background: color-mix(in oklch, oklch(0.55 var(--button-chroma) var(--h)) 22%, transparent);
+  color: rgba(255,255,255,0.45);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, oklch(0.6 var(--button-chroma) var(--h)) 28%, transparent);
+}
+
+/* ============ DEMO ONLY below this line (not part of the template) ============ */
+
+/* ---- page layout ---- */
+.ic{flex:none;display:block}
+.app{display:grid;grid-template-columns:clamp(200px,15vw,232px) minmax(0,1fr) clamp(300px,24vw,400px);grid-template-rows:auto 1fr;gap:16px;padding:16px;box-sizing:border-box;align-items:start}
+.side{grid-row:1 / 3;position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;gap:4px;padding:16px 8px}
+.header{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.header h1{margin:0 8px 0 0;font-size:22px;color:var(--text-primary);font-weight:700}
+.header .btn{flex:none}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0;container:main/inline-size}
+.row2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@container main (max-width:720px){.row2{grid-template-columns:1fr}}
+.chat-win{grid-column:3;grid-row:1 / 3;position:sticky;top:16px;height:calc(100vh - 32px)}
+@media (max-width:1180px){.app{grid-template-columns:72px minmax(0,1fr) 320px} .side .nav span,.side .nav b,.me-card .lines{display:none} .brand{font-size:0} .side .nav{justify-content:center;padding:0} .brand{justify-content:center;padding:4px 0 16px} .me-card{justify-content:center;padding:8px 0}}
+@media (max-width:960px){.app{grid-template-columns:72px minmax(0,1fr)} .chat-win{grid-column:2;grid-row:auto;position:relative;top:0;height:640px}}
+.grow{flex:1}
+.region p{margin:0}
+.lines{display:flex;flex-direction:column;min-width:0}
+.head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:var(--button-height);margin-bottom:16px}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+
+/* ---- windows with a header row, a scrolling body and a footer row ---- */
+.tbl-win,.chat-win{padding:0;display:flex;flex-direction:column;min-height:0}
+.tbl-win{height:560px;container:tbl/inline-size}
+.bar-top{order:-1;padding:var(--space-window) var(--space-window) 8px}
+.bar-bottom{order:2;padding:8px var(--space-window) var(--space-window)}
+.tbl-win .region-scroll,.chat-win .region-scroll{flex:1;min-height:0}
+.chat-win .region-scroll{padding:0 var(--space-window);display:flex;flex-direction:column;gap:16px}
+
+/* ---- sidebar ---- */
+.brand{display:flex;align-items:center;gap:8px;padding:4px 8px 16px;font-weight:700;color:var(--text-primary)}
+.brand .logo{width:26px;height:26px;background:oklch(.65 .15 262)}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;color:var(--text-body);text-decoration:none}
+.nav:hover{background:rgba(255,255,255,.05)}
+.nav.is-cur{background:rgba(255,255,255,.1);color:var(--text-primary)}
+.nav b{margin-left:auto;font-weight:400;font-size:12px;color:var(--text-sub)}
+.side .sep{height:1px;background:rgba(255,255,255,.08);margin:12px 8px}
+.side .grow{flex:1}
+.me-card{display:flex;align-items:center;gap:12px;padding:8px}
+.av{width:32px;height:32px;display:grid;place-items:center;flex:none;font-size:13px;color:var(--text-primary);background:rgba(255,255,255,.1)}
+
+/* ---- content (provisional, not decided) ---- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 32px}
+@container main (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv{display:flex;align-items:baseline;gap:4px;margin-top:4px;flex-wrap:wrap}
+.big{font-size:32px;font-weight:700;color:var(--text-primary);line-height:1.15;font-variant-numeric:tabular-nums}
+.unit{color:var(--text-sub)}
+.kfoot{display:flex;align-items:baseline;gap:4px 8px;margin-top:4px;font-size:13px;flex-wrap:wrap}
+.delta.good{color:oklch(.82 .12 150)} .delta.bad{color:oklch(.78 .13 20)}
+.spark{margin-left:auto;width:72px;max-width:40%;height:28px;align-self:flex-end}
+.spark polyline{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.legend-s{display:flex;gap:16px;font-size:13px;color:var(--text-sub)} .legend-s i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.chartwin{display:flex;flex-direction:column}
+.chartbox{flex:1;min-height:200px;position:relative}
+.chart{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.chart .grid line{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart text{fill:var(--text-sub);font-size:11px}
+.chart .l1{fill:none;stroke:var(--r-glow);stroke-width:2}
+.chart .l2{fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .dot{fill:var(--r-glow)}
+.alert{display:flex;gap:12px;padding:12px 0} .alert+.alert{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.alert .n{font-size:22px;font-weight:700;color:var(--text-primary);width:32px;font-variant-numeric:tabular-nums;line-height:1.2}
+.cols,.tr{display:grid;grid-template-columns:18px 52px minmax(0,1fr) 64px 32px 48px 84px 64px;gap:16px;align-items:center}
+.cols{padding:0 16px;font-size:12px;color:var(--text-sub);margin-top:16px}
+.tr{margin:0 var(--space-window);padding:8px 16px;min-height:48px;box-sizing:border-box;cursor:pointer}
+.tr+.tr{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.tr:hover{background:rgba(255,255,255,.05)} .tr.is-sel{background:rgba(255,255,255,.07)}
+@container tbl (max-width:680px){.cols,.tr{grid-template-columns:18px minmax(0,1fr) 64px 84px} .c-id,.c-pri,.c-who,.c-time{display:none}}
+@container tbl (max-width:460px){.cols,.tr{grid-template-columns:18px minmax(0,1fr) 84px} .c-type{display:none}}
+.subj{color:var(--text-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.num{text-align:right} .mono{font-variant-numeric:tabular-nums}
+.pri{font-size:13px;color:var(--text-sub)} .pri.p高{color:var(--text-primary);font-weight:700}
+.st{display:inline-flex;align-items:center;gap:8px;white-space:nowrap} .st i{width:7px;height:7px;border-radius:50%;background:oklch(.75 .14 var(--th))}
+.selinfo{color:var(--text-primary)}
+.team{display:flex;align-items:center;gap:12px;padding:8px 0} .team+.team{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.msg{display:flex;flex-direction:column;gap:4px}
+.me{align-self:flex-end;max-width:82%;padding:8px 16px;background:rgba(255,255,255,.09);color:var(--text-primary)}
+.cite{display:flex;flex-direction:column;margin-top:8px}
+.cite a{display:flex;gap:8px;align-items:baseline;padding:8px 0;color:var(--text-body);text-decoration:none;box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.tmp-tag{display:inline-block;font-size:12px;line-height:20px;padding:0 8px;white-space:nowrap;color:oklch(.9 .07 var(--th));background:color-mix(in oklch, oklch(.62 .14 var(--th)) 26%, transparent)}
+.tmp-field{flex:1;min-width:0;height:var(--button-height);display:flex;align-items:center;gap:8px;padding:0 16px;box-sizing:border-box;cursor:text;color:var(--text-sub);background:rgba(255,255,255,.08)}
+.tmp-field input{all:unset;flex:1;min-width:0;font:inherit;color:var(--text-primary)}
+.tmp-field input::placeholder{color:rgba(255,255,255,.42)}
+.tmp-check{position:relative;width:18px;height:18px;flex:none;cursor:pointer}
+.tmp-check input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tmp-check span{position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.tmp-check input:checked+span{background:oklch(.58 .16 var(--h));box-shadow:none}
+.tmp-check input:checked+span::after{content:"";position:absolute;left:6px;top:2.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tmp-toggle{position:relative;width:40px;height:24px;flex:none}
+.tmp-toggle input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tmp-toggle span{position:absolute;inset:0;background:rgba(255,255,255,.14)}
+.tmp-toggle span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;transition:.2s}
+.tmp-toggle input:checked+span{background:oklch(.58 .16 var(--h))} .tmp-toggle input:checked+span::after{transform:translateX(16px)}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+
+/* ---- candidates under review: mist window + corner-lit 1px outline ----
+   Every mist has exactly 3 fill layers. Layers: [fill x3, padding-box] [4 corner glows, border-box] [fill x3 again, border-box]
+   so the 1px border shows the window's own colour, with light only near the corners. */
+.app .region{border:1px solid transparent;--c:calc(var(--button-chroma) * .32);
+  --pk:oklch(.70 calc(var(--button-chroma) * .6) var(--h));--pkh:color-mix(in oklch, var(--pk) 50%, transparent);
+  --edges:radial-gradient(var(--cl) var(--cl) at 0 0, var(--pk), transparent),radial-gradient(var(--cl) var(--cl) at 100% 0, var(--pkh), transparent),radial-gradient(var(--cl) var(--cl) at 0 100%, var(--pkh), transparent),radial-gradient(var(--cl) var(--cl) at 100% 100%, var(--pk), transparent);
+  background:var(--fill),var(--edges),var(--fill);
+  background-clip:padding-box,padding-box,padding-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box;
+  background-origin:border-box}
+.k1{--cl:24px} .k2{--cl:56px} .k3{--cl:120px}
+.mA .region{--fill:linear-gradient(transparent,transparent),linear-gradient(transparent,transparent),linear-gradient(135deg, oklch(.29 var(--c) calc(var(--h) - 20)), oklch(.25 var(--c) calc(var(--h) + 20)))}
+.mB .region{--fill:radial-gradient(70% 90% at 10% 0%, oklch(.31 var(--c) calc(var(--h) - 25)), transparent 70%),radial-gradient(80% 100% at 95% 100%, oklch(.29 var(--c) calc(var(--h) + 25)), transparent 70%),linear-gradient(oklch(.22 calc(var(--c) * .6) var(--h)), oklch(.22 calc(var(--c) * .6) var(--h)))}
+.mC .region{--fill:radial-gradient(70% 90% at 10% 0%, oklch(.27 var(--c) calc(var(--h) - 25)), transparent 70%),radial-gradient(80% 100% at 95% 100%, oklch(.25 var(--c) calc(var(--h) + 25)), transparent 70%),linear-gradient(oklch(.19 calc(var(--c) * .6) var(--h)), oklch(.19 calc(var(--c) * .6) var(--h)))}
+.mD .region{--fill:linear-gradient(transparent,transparent),linear-gradient(transparent,transparent),linear-gradient(135deg, oklch(.29 var(--c) calc(var(--h) - 40)), oklch(.25 var(--c) calc(var(--h) + 40)))}
+
+/* ---- review panel (not part of the UI) ---- */
+.review{position:fixed;left:24px;bottom:84px;width:210px;z-index:50;padding:10px;background:#000d;font-size:12px;color:#aaa}
+.review summary{cursor:pointer} .review[open] summary{margin-bottom:6px}
+.review .opts{display:flex;flex-wrap:wrap;gap:6px} .review .lab{width:100%;margin-top:6px}
+.review button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid #444;background:#222;color:#ccc;cursor:pointer}
+.review button.on{background:#e5e5ea;color:#161618}
+@media (max-width:1180px){.review{left:auto;right:16px;bottom:16px}}
+.show-tmp .tmp{outline:1px dashed #ffd60a;outline-offset:1px}
+</style></head><body>
+<div class="app mB k2" id="app">
+
+ <aside class="region role-gray side">
+  <div class="brand"><span class="logo"></span>Helpline</div>
+  <a class="nav tmp is-cur" href="#"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>ダッシュボード</span></a><a class="nav tmp" href="#"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/></svg><span>チケット</span><b>23</b></a><a class="nav tmp" href="#"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/></svg><span>顧客</span></a><a class="nav tmp" href="#"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>レポート</span></a><a class="nav tmp" href="#"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>ナレッジ</span></a>
+  <div class="sep"></div>
+  <a class="nav tmp" href="#"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>設定</span></a>
+  <div class="grow"></div>
+  <div class="me-card"><span class="av">村</span><div class="lines"><span>村上 彩</span><span class="text-sub">サポートリーダー</span></div></div>
+ </aside>
+
+ <header class="header">
+  <h1>ダッシュボード</h1>
+  <button class="btn"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>11月5日〜11月18日<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+  <button class="btn">すべてのチーム<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+  <span class="grow"></span>
+  <label class="tmp-field tmp" style="flex:0 1 280px;min-width:120px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input placeholder="チケット・顧客を検索"></label>
+  <button class="btn-icon" aria-label="通知"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+ </header>
+
+ <main class="main">
+  <section class="region role-gray">
+   <div class="head"><span class="region-title">概要</span><span class="grow"></span><span class="text-sub">11月18日 15:42 更新</span></div>
+   <div class="kpis"><div class="kpi tmp"><div class="text-sub">未対応のチケット</div><div class="kv"><span class="big">23</span><span class="unit">件</span><svg class="spark tmp" viewBox="0 0 120 32" preserveAspectRatio="none"><polyline points="0.0,29.0 20.0,23.2 40.0,26.1 60.0,14.6 80.0,17.4 100.0,8.8 120.0,3.0"/></svg></div><div class="kfoot"><span class="delta bad">+5</span><span class="text-sub">昨日より</span></div></div><div class="kpi tmp"><div class="text-sub">今日解決</div><div class="kv"><span class="big">41</span><span class="unit">件</span><svg class="spark tmp" viewBox="0 0 120 32" preserveAspectRatio="none"><polyline points="0.0,29.0 20.0,25.0 40.0,19.0 60.0,23.0 80.0,15.0 100.0,19.0 120.0,3.0"/></svg></div><div class="kfoot"><span class="delta good">+8</span><span class="text-sub">昨日より</span></div></div><div class="kpi tmp"><div class="text-sub">初回返信までの平均</div><div class="kv"><span class="big">18</span><span class="unit">分</span><svg class="spark tmp" viewBox="0 0 120 32" preserveAspectRatio="none"><polyline points="0.0,3.0 20.0,9.5 40.0,6.2 60.0,16.0 80.0,19.2 100.0,22.5 120.0,29.0"/></svg></div><div class="kfoot"><span class="delta good">−3分</span><span class="text-sub">先週より</span></div></div><div class="kpi tmp"><div class="text-sub">満足度</div><div class="kv"><span class="big">4.6</span><span class="unit">/ 5</span><svg class="spark tmp" viewBox="0 0 120 32" preserveAspectRatio="none"><polyline points="0.0,29.0 20.0,16.0 40.0,16.0 60.0,3.0 80.0,16.0 100.0,3.0 120.0,3.0"/></svg></div><div class="kfoot"><span class="delta ">±0</span><span class="text-sub">先週より</span></div></div></div>
+  </section>
+
+  <div class="row2">
+   <section class="region role-orange chartwin">
+    <div class="head"><span class="region-title">チケット数の推移</span><div class="legend-s tmp" style="margin-left:8px;white-space:nowrap"><span><i style="background:var(--r-glow)"></i>受付</span><span><i style="background:rgba(255,255,255,.5)"></i>解決</span></div><span class="grow"></span>
+     <button class="tab is-on">日</button><button class="tab tmp">週</button><button class="tab tmp">月</button></div>
+    <div class="chartbox tmp"><svg class="chart" id="chart"></svg></div>
+   </section>
+   <section class="region role-red">
+    <div class="head"><span class="region-title">要対応</span></div>
+    <div class="alert"><span class="n">3</span><div class="lines"><span>返信期限を過ぎたチケット</span><span class="text-sub">最も古いもの：#4816</span></div></div>
+    <div class="alert"><span class="n">2</span><div class="lines"><span>担当者がいないチケット</span><span class="text-sub">どちらも優先度「高」</span></div></div>
+    <div class="alert"><span class="n">1</span><div class="lines"><span>満足度「1」の評価</span><span class="text-sub">#4790 請求金額が二重</span></div></div>
+    <div class="bar" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><button class="btn">あとで</button><span style="flex:1"></span><button class="btn-fill">期限切れを確認</button></div>
+   </section>
+  </div>
+
+  <section class="region role-blue tbl-win">
+   <div class="region-scroll"><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4821</span><span class="subj">ログイン後に画面が真っ白になる</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p高 c-pri">高</span><span class="who c-who">—</span><span class="st" style="--th:20"><i></i>未対応</span><span class="text-sub num c-time">3分前</span></div><div class="tr is-sel" role="row"><label class="tmp-check tmp"><input type="checkbox" checked><span></span></label><span class="mono text-sub c-id">#4820</span><span class="subj">請求書の宛名を変更したい</span><span class="c-type"><span class="tmp-tag tmp" style="--th:55">請求</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">田中</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">9分前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4819</span><span class="subj">CSV出力で日本語が文字化けする</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">鈴木</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">14分前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4818</span><span class="subj">年間プランへの切り替え</span><span class="c-type"><span class="tmp-tag tmp" style="--th:262">契約</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">高橋</span><span class="st" style="--th:55"><i></i>返信待ち</span><span class="text-sub num c-time">22分前</span></div><div class="tr is-sel" role="row"><label class="tmp-check tmp"><input type="checkbox" checked><span></span></label><span class="mono text-sub c-id">#4817</span><span class="subj">APIのレート上限を引き上げたい</span><span class="c-type"><span class="tmp-tag tmp" style="--th:262">契約</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">伊藤</span><span class="st" style="--th:20"><i></i>未対応</span><span class="text-sub num c-time">31分前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4816</span><span class="subj">通知メールが届かない</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p高 c-pri">高</span><span class="who c-who">渡辺</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">47分前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4815</span><span class="subj">ダッシュボードの共有方法</span><span class="c-type"><span class="tmp-tag tmp" style="--th:150">質問</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">佐藤</span><span class="st" style="--th:150"><i></i>解決済み</span><span class="text-sub num c-time">58分前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4814</span><span class="subj">SAMLでのログイン設定</span><span class="c-type"><span class="tmp-tag tmp" style="--th:150">質問</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">田中</span><span class="st" style="--th:55"><i></i>返信待ち</span><span class="text-sub num c-time">1時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4813</span><span class="subj">画像のアップロードが途中で止まる</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">鈴木</span><span class="st" style="--th:20"><i></i>未対応</span><span class="text-sub num c-time">1時間前</span></div><div class="tr is-sel" role="row"><label class="tmp-check tmp"><input type="checkbox" checked><span></span></label><span class="mono text-sub c-id">#4812</span><span class="subj">領収書を再発行してほしい</span><span class="c-type"><span class="tmp-tag tmp" style="--th:55">請求</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">高橋</span><span class="st" style="--th:150"><i></i>解決済み</span><span class="text-sub num c-time">2時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4811</span><span class="subj">二段階認証を解除したい</span><span class="c-type"><span class="tmp-tag tmp" style="--th:150">質問</span></span><span class="pri p高 c-pri">高</span><span class="who c-who">伊藤</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">2時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4810</span><span class="subj">過去データの一括移行</span><span class="c-type"><span class="tmp-tag tmp" style="--th:305">要望</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">渡辺</span><span class="st" style="--th:55"><i></i>返信待ち</span><span class="text-sub num c-time">3時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4809</span><span class="subj">ダークモードの切り替えを追加してほしい</span><span class="c-type"><span class="tmp-tag tmp" style="--th:305">要望</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">佐藤</span><span class="st" style="--th:150"><i></i>解決済み</span><span class="text-sub num c-time">3時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4808</span><span class="subj">支払い方法をカードから振込に</span><span class="c-type"><span class="tmp-tag tmp" style="--th:55">請求</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">田中</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">4時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4807</span><span class="subj">チームメンバーの上限について</span><span class="c-type"><span class="tmp-tag tmp" style="--th:262">契約</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">鈴木</span><span class="st" style="--th:150"><i></i>解決済み</span><span class="text-sub num c-time">5時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4806</span><span class="subj">検索結果が古いまま更新されない</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p高 c-pri">高</span><span class="who c-who">—</span><span class="st" style="--th:20"><i></i>未対応</span><span class="text-sub num c-time">6時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4805</span><span class="subj">Slack連携が切れる</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">伊藤</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">7時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4804</span><span class="subj">請求金額が二重になっている</span><span class="c-type"><span class="tmp-tag tmp" style="--th:55">請求</span></span><span class="pri p高 c-pri">高</span><span class="who c-who">渡辺</span><span class="st" style="--th:20"><i></i>未対応</span><span class="text-sub num c-time">8時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4803</span><span class="subj">退会後のデータの扱い</span><span class="c-type"><span class="tmp-tag tmp" style="--th:150">質問</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">佐藤</span><span class="st" style="--th:150"><i></i>解決済み</span><span class="text-sub num c-time">9時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4802</span><span class="subj">レポートのPDF出力</span><span class="c-type"><span class="tmp-tag tmp" style="--th:305">要望</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">田中</span><span class="st" style="--th:150"><i></i>解決済み</span><span class="text-sub num c-time">10時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4801</span><span class="subj">権限設定が反映されない</span><span class="c-type"><span class="tmp-tag tmp" style="--th:20">不具合</span></span><span class="pri p中 c-pri">中</span><span class="who c-who">鈴木</span><span class="st" style="--th:55"><i></i>返信待ち</span><span class="text-sub num c-time">11時間前</span></div><div class="tr" role="row"><label class="tmp-check tmp"><input type="checkbox" ><span></span></label><span class="mono text-sub c-id">#4800</span><span class="subj">見積書がほしい</span><span class="c-type"><span class="tmp-tag tmp" style="--th:262">契約</span></span><span class="pri p低 c-pri">低</span><span class="who c-who">高橋</span><span class="st" style="--th:262"><i></i>対応中</span><span class="text-sub num c-time">13時間前</span></div></div>
+   <div class="bar-top">
+    <div class="bar"><span class="region-title">チケット</span><span class="text-sub" style="margin-left:4px">128件</span><span class="grow"></span>
+     <button class="chip is-on">すべて</button><button class="chip tmp">未対応</button><button class="chip tmp">自分の担当</button><button class="chip tmp">優先度：高</button>
+     <button class="btn-icon" aria-label="絞り込み"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="btn-icon" aria-label="並べ替え"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button></div>
+    <div class="cols tmp"><span></span><span class="c-id">番号</span><span>件名</span><span class="c-type">種類</span><span class="c-pri">優先</span><span class="c-who">担当</span><span>状態</span><span class="num c-time">更新</span></div>
+   </div>
+   <div class="bar-bottom"><div class="bar"><span class="selinfo">3件を選択中</span><button class="btn">選択を解除</button><span class="grow"></span><button class="btn">担当者を変更</button><button class="btn">優先度を変更</button><button class="btn-fill">解決にする</button></div></div>
+  </section>
+
+  <section class="region role-green">
+   <div class="head"><span class="region-title">担当者</span><span class="grow"></span><span class="text-sub">受付中</span></div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:32px">
+   <div class="team tmp"><span class="av">佐</span><div class="lines" style="flex:1"><span>佐藤</span><span class="text-sub">4件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">田</span><div class="lines" style="flex:1"><span>田中</span><span class="text-sub">3件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">鈴</span><div class="lines" style="flex:1"><span>鈴木</span><span class="text-sub">2件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">高</span><div class="lines" style="flex:1"><span>高橋</span><span class="text-sub">休憩中</span></div><label class="tmp-toggle tmp"><input type="checkbox" ><span></span></label></div><div class="team tmp"><span class="av">伊</span><div class="lines" style="flex:1"><span>伊藤</span><span class="text-sub">3件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">渡</span><div class="lines" style="flex:1"><span>渡辺</span><span class="text-sub">オフライン</span></div><label class="tmp-toggle tmp"><input type="checkbox" ><span></span></label></div>
+   </div>
+  </section>
+ </main>
+
+ <section class="region role-purple chat-win">
+  <div class="region-scroll">
+   <div class="msg"><span class="text-sub">AI　15:31</span><p>おはようございます。今朝は「ログイン後に画面が真っ白になる」の問い合わせが、昨日の同じ時間の3倍来ています。11月17日 22時のリリース以降に集中しています。</p></div>
+   <div class="me">関係するチケットを出して</div>
+   <div class="msg"><span class="text-sub">AI　15:32</span><p>該当しそうなものは5件です。どれもSafariからのアクセスで、同じエラーコードが出ています。</p>
+    <div class="cite"><a href="#"><span class="text-sub mono">#4821</span>ログイン後に画面が真っ白になる</a><a href="#"><span class="text-sub mono">#4815</span>検索結果が古いまま更新されない</a><a href="#"><span class="text-sub mono">#4806</span>権限設定が反映されない</a></div></div>
+   <div class="me">開発チームに共有する文面を作って</div>
+   <div class="msg"><span class="text-sub">AI　15:33</span><p>まとめました。件数、発生し始めた時刻、共通するブラウザとエラーコード、再現手順を入れています。送る前に再現手順だけ確認してください。</p></div>
+   <div class="me">ありがとう。お客さま向けの一次返信も</div>
+   <div class="msg"><span class="text-sub">AI　15:34</span><p>5件それぞれに合わせた返信の下書きを作りました。共通部分は「現在調査中であること」と「回避策としてChromeでのログイン」です。</p></div>
+  </div>
+  <div class="bar-top"><div class="bar"><span class="region-title">AIアシスタント</span><span class="grow"></span><button class="btn-icon" aria-label="新しい会話"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn-icon" aria-label="その他"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div></div>
+  <div class="bar-bottom"><div class="bar"><label class="tmp-field tmp"><input placeholder="質問を入力"></label><button class="btn-fill" aria-label="送信"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>
+ </section>
+</div>
+
+<details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
+<span class="lab">領域（もや）</span><button data-g="m" data-v="mA">A 2色の斜めグラデ</button><button data-g="m" data-v="mB" class="on">B もや</button><button data-g="m" data-v="mC">C もや・暗め</button><button data-g="m" data-v="mD">D 2色の差を大きく</button>
+<span class="lab">輪郭：角の光の長さ</span><button data-g="k" data-v="k1">短く</button><button data-g="k" data-v="k2" class="on">中くらい</button><button data-g="k" data-v="k3">長く</button>
+<span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
+<script>
+document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${g}"]`).forEach(x=>{x.classList.remove("on");a.classList.remove(x.dataset.v)});b.classList.add("on");a.classList.add(b.dataset.v);});
+if(innerWidth<1180)document.querySelector(".review").open=false;
+document.getElementById("tg").onclick=e=>{e.target.classList.toggle("on",document.getElementById("app").classList.toggle("show-tmp"))};
+document.querySelectorAll(".tr input").forEach(c=>c.onchange=()=>{c.closest(".tr").classList.toggle("is-sel",c.checked);document.querySelector(".selinfo").textContent=document.querySelectorAll(".tr input:checked").length+"件を選択中"});
+</script>
+
+
+<script>
+// provisional chart: drawn at the real size of its box (no stretched text)
+(()=>{const recv=[62,58,71,66,80,54,49,75,83,77,91,88,70,96], solv=[55,60,63,64,70,58,51,66,72,79,80,84,76,82], days=[5,6,7,8,9,10,11,12,13,14,15,16,17,18], svg=document.getElementById("chart"), box=svg.parentElement, mx=110, NS="http://www.w3.org/2000/svg";
+function draw(){const W=box.clientWidth,H=box.clientHeight,L=28,R=8,T=8,B=22,x=i=>L+i*(W-L-R)/(recv.length-1),y=v=>T+(H-T-B)*(1-v/mx);
+ const line=v=>v.map((n,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(n).toFixed(1)).join(" ");
+ let g="";for(const t of [0,25,50,75,100])g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`;
+ let xl="";days.forEach((d,i)=>{if(d%2)xl+=`<text x="${x(i)}" y="${H-4}" text-anchor="middle">11/${d}</text>`});
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ svg.innerHTML=`<g class="grid">${g}</g><g>${xl}</g><path d="${line(solv)}" class="l2"/><path d="${line(recv)}" class="l1"/><circle cx="${x(recv.length-1)}" cy="${y(recv[recv.length-1])}" r="4" class="dot"/>`;}
+new ResizeObserver(draw).observe(box);draw();})();
+</script>
+</body></html>

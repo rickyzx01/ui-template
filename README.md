@@ -81,3 +81,7 @@ git -C ~/.claude/skills/ui-template pull
 | `disabled` / `.is-disabled` | 押せない状態（どのボタンにも使える） |
 
 ボタンはすべて `<button>` でも `<a>` でも使える。
+
+## 確認用のデモ
+
+`python3 demo/build.py` で `demo/index.html`（ダッシュボードの見本）を作り直せる。テンプレートを変えたら、これをブラウザで開いて確認する。
