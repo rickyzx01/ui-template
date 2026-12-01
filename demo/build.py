@@ -78,19 +78,29 @@ navh="".join(f'<a class="nav tmp{" is-cur" if on else ""}" href="#">{ic(i)}<span
 
 team=[("佐藤","4件対応中",True),("田中","3件対応中",True),("鈴木","2件対応中",True),("高橋","休憩中",False),("伊藤","3件対応中",True),("渡辺","オフライン",False)]
 
-# ---- mist candidates: two hues (role hue -/+ shift) intermixed across the whole window ----
-def blob(x,y,w,h,side,L=".29"):
-  hue="calc(var(--h) - var(--dh))" if side=="a" else "calc(var(--h) + var(--dh))"
-  return f"radial-gradient({w}% {h}% at {x}% {y}%, oklch({L} var(--c2) {hue}), transparent 70%)"
-BASE="linear-gradient(oklch(.22 var(--c) var(--h)), oklch(.22 var(--c) var(--h)))"
-def pad(layers): return layers+["linear-gradient(transparent,transparent)"]*(7-len(layers))+[BASE]
-MISTS={
- "mA":[blob(0,0,70,90,"a"),blob(55,15,60,80,"b"),blob(100,45,70,90,"a"),blob(20,75,65,85,"b"),blob(80,100,70,90,"b"),blob(45,50,50,70,"a")],
- "mB":[blob(10,10,45,60,"a"),blob(45,0,45,60,"b"),blob(85,20,45,60,"a"),blob(25,55,45,60,"b"),blob(65,60,45,60,"a"),blob(5,100,45,60,"b"),blob(95,95,45,60,"b")],
- "mC":[blob(55,45,55,65,"a",".27"),blob(30,30,50,60,"b",".27"),"conic-gradient(from 210deg at 55% 45%, oklch(.27 var(--c2) calc(var(--h) - var(--dh))), oklch(.26 var(--c2) calc(var(--h) + var(--dh))), oklch(.27 var(--c2) calc(var(--h) - var(--dh))), oklch(.26 var(--c2) calc(var(--h) + var(--dh))), oklch(.27 var(--c2) calc(var(--h) - var(--dh))))"],
-}
-MIST="\n".join(f".{k} .region{{--fill:{', '.join(pad(v))}}}" for k,v in MISTS.items())
-MIST+="\n.app .region{--dh:28} .mD .region{--dh:45}\n.mD .region{--fill:"+", ".join(pad(MISTS["mA"]))+"}"
+# ---- mist (based on research on clean gradients) ----
+# - mixed in oklab, each blob fades to its own colour at 0 alpha (no grey "transparent")
+# - 3-4 colour points with clearly different lightness (one light, mids, one dark) for depth
+# - neighbouring hues only (within ~30deg of the role hue); warm roles shift toward red/pink, not yellow, to avoid brown
+# - moderate chroma; optional fine grain
+def node(x,y,w,h,L,shift):
+  hue=f"calc(var(--h) + var(--dir) * {shift})"
+  col=f"oklch({L} var(--mc) {hue}"
+  return f"radial-gradient({w}% {h}% at {x}% {y}% in oklab, {col}), {col} / 0) 72%)"
+BASE="linear-gradient(oklch(.22 calc(var(--mc) * .7) calc(var(--h) + var(--dir) * 15)), oklch(.22 calc(var(--mc) * .7) calc(var(--h) + var(--dir) * 15)))"
+NOISE="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")"
+EMPTY="linear-gradient(transparent,transparent)"
+def pad(layers,top=EMPTY): return [top]+layers+[EMPTY]*(6-len(layers))+[BASE]
+FOUR=[node(25,20,60,75,".33",0),node(80,30,70,90,".27",30),node(30,85,70,90,".26",15),node(85,95,60,80,".17",30)]
+THREE=[node(20,20,65,80,".33",0),node(85,60,75,95,".26",30),node(40,100,70,80,".17",15)]
+MIST="\n".join([
+ ".app .region{--dir:1;--mc:calc(var(--button-chroma) * .42)}",
+ ".app :is(.role-red,.role-orange,.role-yellow).region{--dir:-1}",
+ ".v1 .region{--fill:"+", ".join(pad(FOUR))+"}",
+ ".v2 .region{--fill:"+", ".join(pad(FOUR,NOISE))+"}",
+ ".v3 .region{--fill:"+", ".join(pad(THREE))+"}",
+ ".v4 .region{--fill:"+", ".join(pad(FOUR))+";--mc:calc(var(--button-chroma) * .6)}",
+])
 
 html=f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -195,7 +205,7 @@ html=f'''<!DOCTYPE html>
 /* ---- candidates under review: mist window + corner-lit 1px outline ----
    Every mist has exactly 8 fill layers. Layers: [fill x8, padding-box] [4 corner glows, border-box] [fill x8 again, border-box]
    so the 1px border shows the window's own colour, with light only near the corners. */
-.app .region{{border:1px solid transparent;--c:calc(var(--button-chroma) * .2);--c2:calc(var(--button-chroma) * .55);
+.app .region{{border:1px solid transparent;
   --pk:oklch(.70 calc(var(--button-chroma) * .6) var(--h));--pkh:color-mix(in oklch, var(--pk) 50%, transparent);
   --edges:radial-gradient(var(--cl) var(--cl) at 0 0, var(--pk), color-mix(in oklch, var(--pk) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 100% 0, var(--pkh), color-mix(in oklch, var(--pkh) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 0 100%, var(--pkh), color-mix(in oklch, var(--pkh) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 100% 100%, var(--pk), color-mix(in oklch, var(--pk) var(--keep), transparent) var(--hold), transparent);
   background:var(--fill),var(--edges),var(--fill);
@@ -215,7 +225,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app mA" id="app">
+<div class="app v1" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -292,7 +302,7 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">領域（もや）</span><button data-g="m" data-v="mA" class="on">大きく入り混じる</button><button data-g="m" data-v="mB">細かく入り混じる</button><button data-g="m" data-v="mC">渦を巻く</button><button data-g="m" data-v="mD">2色の差を大きく</button>
+<span class="lab">もや</span><button data-g="v" data-v="v1" class="on">4点・明暗あり</button><button data-g="v" data-v="v2">4点＋細かいざらつき</button><button data-g="v" data-v="v3">3点・シンプル</button><button data-g="v" data-v="v4">4点・鮮やかめ（比較）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
