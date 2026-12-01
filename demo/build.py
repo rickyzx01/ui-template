@@ -183,11 +183,13 @@ html=f'''<!DOCTYPE html>
    so the 1px border shows the window's own colour, with light only near the corners. */
 .app .region{{border:1px solid transparent;--c:calc(var(--button-chroma) * .32);
   --pk:oklch(.70 calc(var(--button-chroma) * .6) var(--h));--pkh:color-mix(in oklch, var(--pk) 50%, transparent);
-  --edges:radial-gradient(var(--cl) var(--cl) at 0 0, var(--pk), color-mix(in oklch, var(--pk) 60%, transparent) 60%, transparent),radial-gradient(var(--cl) var(--cl) at 100% 0, var(--pkh), color-mix(in oklch, var(--pkh) 60%, transparent) 60%, transparent),radial-gradient(var(--cl) var(--cl) at 0 100%, var(--pkh), color-mix(in oklch, var(--pkh) 60%, transparent) 60%, transparent),radial-gradient(var(--cl) var(--cl) at 100% 100%, var(--pk), color-mix(in oklch, var(--pk) 60%, transparent) 60%, transparent);
+  --edges:radial-gradient(var(--cl) var(--cl) at 0 0, var(--pk), color-mix(in oklch, var(--pk) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 100% 0, var(--pkh), color-mix(in oklch, var(--pkh) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 0 100%, var(--pkh), color-mix(in oklch, var(--pkh) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 100% 100%, var(--pk), color-mix(in oklch, var(--pk) var(--keep), transparent) var(--hold), transparent);
   background:var(--fill),var(--edges),var(--fill);
   background-clip:padding-box,padding-box,padding-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box;
   background-origin:border-box}}
 .app .region{{--cl:40%}} /* each corner's light runs 40% along the edge, so the middle 20% of every edge has no line */
+/* falloff shape: the light keeps --keep of its strength until --hold of the way, then fades out */
+.u1 .region{{--keep:80%;--hold:60%}} .u2 .region{{--keep:95%;--hold:75%}} .u3 .region{{--keep:95%;--hold:75%;--pk:oklch(.6 calc(var(--button-chroma) * .55) var(--h))}}
 .mA .region{{--fill:linear-gradient(transparent,transparent),linear-gradient(transparent,transparent),linear-gradient(135deg, oklch(.29 var(--c) calc(var(--h) - 20)), oklch(.25 var(--c) calc(var(--h) + 20)))}}
 .mB .region{{--fill:radial-gradient(70% 90% at 10% 0%, oklch(.31 var(--c) calc(var(--h) - 25)), transparent 70%),radial-gradient(80% 100% at 95% 100%, oklch(.29 var(--c) calc(var(--h) + 25)), transparent 70%),linear-gradient(oklch(.22 calc(var(--c) * .6) var(--h)), oklch(.22 calc(var(--c) * .6) var(--h)))}}
 .mC .region{{--fill:radial-gradient(70% 90% at 10% 0%, oklch(.27 var(--c) calc(var(--h) - 25)), transparent 70%),radial-gradient(80% 100% at 95% 100%, oklch(.25 var(--c) calc(var(--h) + 25)), transparent 70%),linear-gradient(oklch(.19 calc(var(--c) * .6) var(--h)), oklch(.19 calc(var(--c) * .6) var(--h)))}}
@@ -202,7 +204,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app mB" id="app">
+<div class="app mB u2" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -280,6 +282,7 @@ html=f'''<!DOCTYPE html>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
 <span class="lab">領域（もや）</span><button data-g="m" data-v="mA">A 2色の斜めグラデ</button><button data-g="m" data-v="mB" class="on">B もや</button><button data-g="m" data-v="mC">C もや・暗め</button><button data-g="m" data-v="mD">D 2色の差を大きく</button>
+<span class="lab">輪郭：角と辺の明るさの差</span><button data-g="u" data-v="u1">差を小さく</button><button data-g="u" data-v="u2" class="on">ほぼ同じ</button><button data-g="u" data-v="u3">ほぼ同じ・全体を暗く</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
