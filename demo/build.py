@@ -180,7 +180,7 @@ html=f'''<!DOCTYPE html>
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
 /* ---- candidate under review: buttons without colour = a white veil + the corner-lit 1px line; how strong the veil is ---- */
-:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){{--bline:oklch(.74 calc(var(--button-chroma) * .55) var(--h))}}
+:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){{--bline:oklch(.74 calc(var(--button-chroma) * .12) var(--h))}} /* nearly colourless: a faint trace of the role colour */
 .w1 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.08);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
 .w2 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.12);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
 .w3 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.16);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
