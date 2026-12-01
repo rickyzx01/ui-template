@@ -47,12 +47,28 @@ body {
 .text-sub { color: var(--text-sub); font-size: var(--size-sub); }
 
 /* ================= window ================= */
-/* A flat surface in the role colour. Content is not clipped, so menus and popovers can stick out. (A 1px solid line is decided; its colour is not yet.) */
+/* Surface: --fill (one layer). Outline: a 1px solid line in the role colour that is strong at the top-left and
+   bottom-right corners, half as strong at the other two, and runs unbroken all the way round.
+   How it is drawn: the border is transparent; the corner lights are painted only in the 1px border area,
+   on top of the window's own fill, so the line between the lights is the window colour, never the page.
+   Content is not clipped, so menus and popovers can stick out. */
 .region {
+  --fill: linear-gradient(var(--r-base), var(--r-base));
+  --line: oklch(0.6 calc(var(--button-chroma) * 0.55) var(--h));           /* strongest part of the outline */
+  --line-half: color-mix(in oklch, var(--line) 50%, transparent);          /* top-right and bottom-left corners */
   position: relative;
   box-sizing: border-box;
-  background: var(--r-base);
   padding: var(--space-window);
+  border: 1px solid transparent;
+  background:
+    var(--fill),
+    radial-gradient(60% 60% at 0 0,       var(--line),      color-mix(in oklch, var(--line) 95%, transparent) 75%,      transparent),
+    radial-gradient(60% 60% at 100% 0,    var(--line-half), color-mix(in oklch, var(--line-half) 95%, transparent) 75%, transparent),
+    radial-gradient(60% 60% at 0 100%,    var(--line-half), color-mix(in oklch, var(--line-half) 95%, transparent) 75%, transparent),
+    radial-gradient(60% 60% at 100% 100%, var(--line),      color-mix(in oklch, var(--line) 95%, transparent) 75%,      transparent),
+    var(--fill);
+  background-origin: border-box;
+  background-clip: padding-box, border-box, border-box, border-box, border-box, border-box;
 }
 .region-title { color: var(--text-primary); font-size: var(--size-title); font-weight: 700; }
 /* a scrolling area inside a window */

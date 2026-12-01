@@ -78,21 +78,12 @@ navh="".join(f'<a class="nav tmp{" is-cur" if on else ""}" href="#">{ic(i)}<span
 
 team=[("佐藤","4件対応中",True),("田中","3件対応中",True),("鈴木","2件対応中",True),("高橋","休憩中",False),("伊藤","3件対応中",True),("渡辺","オフライン",False)]
 
-# ---- window surface: a plain linear gradient of two neighbouring hues ----
-# mixed in oklab; lighter at the start, darker at the end; warm roles shift toward red/pink to avoid brown
-def lin(angle,L1,L2,shift):
-  c1=f"oklch({L1} var(--mc) var(--h))"
-  c2=f"oklch({L2} var(--mc) calc(var(--h) + var(--dir) * {shift}))"
-  return f"linear-gradient({angle} in oklab, {c1}, {c2})"
-EMPTY="linear-gradient(transparent,transparent)"
-def pad(layer): return [EMPTY]*7+[layer]
+# ---- window surface candidate: a plain diagonal linear gradient of two neighbouring hues ----
+# mixed in oklab; lighter at the top-left, darker toward the bottom-right; warm roles shift toward red/pink to avoid brown
 MIST="\n".join([
  ".app .region{--dir:1;--mc:calc(var(--button-chroma) * .4)}",
  ".app :is(.role-red,.role-orange,.role-yellow).region{--dir:-1}",
- ".v1 .region{--fill:"+", ".join(pad(lin("135deg",".29",".21",30)))+"}",
- ".v2 .region{--fill:"+", ".join(pad(lin("180deg",".28",".21",30)))+"}",
- ".v3 .region{--fill:"+", ".join(pad(lin("135deg",".26",".22",30)))+"}",
- ".v4 .region{--fill:"+", ".join(pad(lin("135deg",".29",".21",0)))+"}",
+ ".app .region{--fill:linear-gradient(135deg in oklab, oklch(.29 var(--mc) var(--h)), oklch(.21 var(--mc) calc(var(--h) + var(--dir) * 30)))}",
 ])
 
 html=f'''<!DOCTYPE html>
@@ -195,21 +186,12 @@ html=f'''<!DOCTYPE html>
 .tmp-toggle input:checked+span{{background:oklch(.58 .16 var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
-/* ---- candidates under review: mist window + corner-lit 1px outline ----
-   Every mist has exactly 8 fill layers. Layers: [fill x8, padding-box] [4 corner glows, border-box] [fill x8 again, border-box]
-   so the 1px border shows the window's own colour, with light only near the corners. */
-.app .region{{border:1px solid transparent;
-  --pk:oklch(.70 calc(var(--button-chroma) * .6) var(--h));--pkh:color-mix(in oklch, var(--pk) 50%, transparent);
-  --edges:radial-gradient(var(--cl) var(--cl) at 0 0, var(--pk), color-mix(in oklch, var(--pk) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 100% 0, var(--pkh), color-mix(in oklch, var(--pkh) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 0 100%, var(--pkh), color-mix(in oklch, var(--pkh) var(--keep), transparent) var(--hold), transparent),radial-gradient(var(--cl) var(--cl) at 100% 100%, var(--pk), color-mix(in oklch, var(--pk) var(--keep), transparent) var(--hold), transparent);
-  background:var(--fill),var(--edges),var(--fill);
-  background-clip:padding-box,padding-box,padding-box,padding-box,padding-box,padding-box,padding-box,padding-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box;
-  background-origin:border-box}}
-.app .region{{--cl:60%}} /* each corner's light runs 60% along the edge, so the lights overlap and the line never disappears */
-/* falloff shape: the light keeps --keep of its strength until --hold of the way, then fades out */
-.app .region{{--keep:95%;--hold:75%;--pk:oklch(.6 calc(var(--button-chroma) * .55) var(--h))}} /* chosen: almost even along the edge, darker overall */
+/* ---- candidate under review: the window surface (the outline is in the template) ---- */
 {MIST}
 
 /* ---- review panel (not part of the UI) ---- */
+.allroles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}}
+.allroles .region{{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}}
 .review{{position:fixed;left:24px;bottom:84px;width:210px;z-index:50;padding:10px;background:#000d;font-size:12px;color:#aaa}}
 .review summary{{cursor:pointer}} .review[open] summary{{margin-bottom:6px}}
 .review .opts{{display:flex;flex-wrap:wrap;gap:6px}} .review .lab{{width:100%;margin-top:6px}}
@@ -218,7 +200,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app v1" id="app">
+<div class="app" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -276,6 +258,7 @@ html=f'''<!DOCTYPE html>
    {"".join(f'<div class="team tmp"><span class="av">{n[0]}</span><div class="lines" style="flex:1"><span>{n}</span><span class="text-sub">{s}</span></div><label class="tmp-toggle tmp"><input type="checkbox" {"checked" if on else ""}><span></span></label></div>' for n,s,on in team)}
    </div>
   </section>
+  <div class="allroles"><div class="text-sub" style="grid-column:1/-1">確認用：役割の色10種（画面の一部ではありません）</div><section class="region role-gray"><div class="region-title">グレー</div><p class="text-sub">role-gray</p><button class="btn-fill">ボタン</button></section><section class="region role-red"><div class="region-title">赤</div><p class="text-sub">role-red</p><button class="btn-fill">ボタン</button></section><section class="region role-orange"><div class="region-title">オレンジ</div><p class="text-sub">role-orange</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow"><div class="region-title">黄</div><p class="text-sub">role-yellow</p><button class="btn-fill">ボタン</button></section><section class="region role-lime"><div class="region-title">黄緑</div><p class="text-sub">role-lime</p><button class="btn-fill">ボタン</button></section><section class="region role-green"><div class="region-title">緑</div><p class="text-sub">role-green</p><button class="btn-fill">ボタン</button></section><section class="region role-sky"><div class="region-title">水色</div><p class="text-sub">role-sky</p><button class="btn-fill">ボタン</button></section><section class="region role-blue"><div class="region-title">青</div><p class="text-sub">role-blue</p><button class="btn-fill">ボタン</button></section><section class="region role-purple"><div class="region-title">紫</div><p class="text-sub">role-purple</p><button class="btn-fill">ボタン</button></section><section class="region role-pink"><div class="region-title">ピンク</div><p class="text-sub">role-pink</p><button class="btn-fill">ボタン</button></section></div>
  </main>
 
  <section class="region role-purple chat-win">
@@ -295,7 +278,6 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">面のグラデーション</span><button data-g="v" data-v="v1" class="on">斜め</button><button data-g="v" data-v="v2">縦（上から下）</button><button data-g="v" data-v="v3">斜め・明暗の差を小さく</button><button data-g="v" data-v="v4">斜め・1色（色相を変えない）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
