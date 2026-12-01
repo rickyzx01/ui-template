@@ -179,10 +179,23 @@ html=f'''<!DOCTYPE html>
 .tmp-toggle input:checked+span{{background:oklch(.58 .16 var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
+/* ---- candidates under review: buttons without colour ---- */
+:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){{--bline:oklch(.62 calc(var(--button-chroma) * .55) var(--h))}}
+.b1 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.08)}}
+.b2 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;border:1px solid rgba(255,255,255,.22)}}
+.b3 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;border:1px solid var(--bline)}}
+.b4 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
+.b5 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}}
+.b6 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:color-mix(in oklch,oklch(.58 var(--button-chroma) var(--h)) 16%,transparent);border:1px solid color-mix(in oklch,var(--bline) 70%,transparent)}}
+.b7 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;box-shadow:inset 0 -1px 0 var(--bline)}}
+.b8 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1)}}
+.b9 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.34 calc(var(--button-chroma)*.4) var(--h)),oklch(.26 calc(var(--button-chroma)*.4) calc(var(--h) + 20)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
+.b10 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;color:color-mix(in oklch,var(--r-glow) 85%,white)}}
+
 /* ---- review panel (not part of the UI) ---- */
 .allroles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}}
 .allroles .region{{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}}
-.review{{position:fixed;left:24px;bottom:84px;width:210px;z-index:50;padding:10px;background:#000d;font-size:12px;color:#aaa}}
+.review{{position:fixed;left:24px;bottom:84px;width:210px;max-height:calc(100vh - 120px);overflow:auto;z-index:50;padding:10px;background:#000d;font-size:12px;color:#aaa}}
 .review summary{{cursor:pointer}} .review[open] summary{{margin-bottom:6px}}
 .review .opts{{display:flex;flex-wrap:wrap;gap:6px}} .review .lab{{width:100%;margin-top:6px}}
 .review button{{font:inherit;font-size:12px;padding:4px 10px;border:1px solid #444;background:#222;color:#ccc;cursor:pointer}}
@@ -190,7 +203,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app" id="app">
+<div class="app b1" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -268,6 +281,7 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
+<span class="lab">色をつけないボタン</span><button data-g="b" data-v="b1" class="on">今（白い薄い面）</button><button data-g="b" data-v="b2">白い線だけ</button><button data-g="b" data-v="b3">役割の色の線だけ</button><button data-g="b" data-v="b4">角が光る線（ウィンドウと同じ）</button><button data-g="b" data-v="b5">白い面＋白い線</button><button data-g="b" data-v="b6">役割の色の面＋線</button><button data-g="b" data-v="b7">下線だけ</button><button data-g="b" data-v="b8">暗く沈む面＋細い線</button><button data-g="b" data-v="b9">小さなウィンドウ（斜めの面＋角が光る線）</button><button data-g="b" data-v="b10">文字だけ（役割の色の文字）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
