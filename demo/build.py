@@ -78,6 +78,159 @@ navh="".join(f'<a class="nav tmp{" is-cur" if on else ""}" href="#">{ic(i)}<span
 
 team=[("佐藤","4件対応中",True),("田中","3件対応中",True),("鈴木","2件対応中",True),("高橋","休憩中",False),("伊藤","3件対応中",True),("渡辺","オフライン",False)]
 
+# ================= more sample screens (different layouts and widths) =================
+def field(label, ph, val=""):
+  v=f' value="{val}"' if val else ""
+  return f'<label class="pf"><span class="text-sub">{label}</span><span class="tmp-field tmp"><input placeholder="{ph}"{v}></span></label>'
+def toggle(label, sub, on):
+  return f'<div class="prow"><div class="lines" style="flex:1"><span>{label}</span><span class="text-sub">{sub}</span></div><label class="tmp-toggle tmp"><input type="checkbox" {"checked" if on else ""}><span></span></label></div>'
+
+# --- inbox: three panes ---
+mails=[("佐藤 健","請求書の宛名変更について","先日お送りいただいた請求書の宛名を、部署名入りに変更していただけますでしょうか。","10:42",True,"請求",55),
+ ("GitHub","[helpline] CI が失敗しました","main ブランチのビルドが失敗しました。テスト 3 件が落ちています。","10:15",True,"",0),
+ ("田中 美咲","来週の定例の議題","来週の定例で、問い合わせ件数の増加について 15 分ほど時間をいただけますか。","9:58",False,"社内",262),
+ ("Stripe","11月分の支払いが完了しました","ご利用ありがとうございます。11月分のお支払いを受け付けました。","9:30",False,"",0),
+ ("鈴木 一郎","Re: Slack 連携の不具合","再現手順を共有します。通知の設定を変えたあとに連携が切れるようです。","昨日",False,"不具合",20),
+ ("高橋 翔","採用面接の日程","候補者との面接日程を調整させてください。来週火曜か水曜はいかがでしょうか。","昨日",False,"社内",262),
+ ("Notion","今週のまとめ","あなたのワークスペースで今週更新されたページは 23 件です。","月曜",False,"",0),
+ ("伊藤 真","年間プランのお見積もり","年間プランへの切り替えを検討しています。20 名分のお見積もりをお願いできますか。","月曜",False,"商談",150)]
+mrows="".join(f'''<div class="mrow{' is-sel' if i==0 else ''}{' unread' if u else ''}"><div class="mtop"><span class="mfrom">{f}</span><span class="text-sub">{t}</span></div><div class="msubj">{s}</div><div class="text-sub mprev">{p}</div>{f'<span class="tmp-tag tmp" style="--th:{h}">{tag}</span>' if tag else ''}</div>''' for i,(f,s,p,t,u,tag,h) in enumerate(mails))
+folders=[("受信箱","12",True),("スター付き","",False),("送信済み","",False),("下書き","2",False),("アーカイブ","",False)]
+fl="".join(f'<a class="nav{" is-cur" if c else ""}" href="#"><span>{n}</span>{f"<b>{k}</b>" if k else ""}</a>' for n,k,c in folders)
+INBOX=f'''<div class="pg pg-inbox">
+ <section class="region role-gray ib-folders"><div class="brand"><span class="logo"></span>Mail</div><button class="btn-fill" style="width:100%">新規作成</button><div style="height:12px"></div>{fl}<div class="sep"></div><div class="text-sub" style="padding:0 12px 4px">ラベル</div>{''.join(f'<a class="nav" href="#"><span class="st" style="--th:{h}"><i></i>{n}</span></a>' for n,h in [("請求",55),("社内",262),("不具合",20),("商談",150)])}</section>
+ <section class="region role-blue ib-list"><div class="bar-top"><div class="bar"><span class="region-title">受信箱</span><span class="text-sub">12件の未読</span><span class="grow"></span><button class="btn-icon" aria-label="更新">{ic("sort")}</button></div><div class="bar" style="margin-top:8px"><label class="tmp-field tmp">{ic("search",16)}<input placeholder="メールを検索"></label></div><div class="bar" style="margin-top:8px"><button class="chip is-on">すべて</button><button class="chip">未読</button><button class="chip">スター付き</button></div></div><div class="region-scroll">{mrows}</div></section>
+ <section class="region role-green ib-read"><div class="bar-top"><div class="bar"><button class="btn-icon" aria-label="アーカイブ">{ic("book")}</button><button class="btn-icon" aria-label="その他">{ic("more")}</button><span class="grow"></span><span class="text-sub">1 / 12</span></div></div>
+  <div class="region-scroll"><h2 class="rd-subj">請求書の宛名変更について</h2><div class="rd-meta"><span class="av">佐</span><div class="lines" style="flex:1"><span>佐藤 健 <span class="text-sub">&lt;k.sato@example.co.jp&gt;</span></span><span class="text-sub">宛先：support@helpline.jp　今日 10:42</span></div></div>
+  <div class="rd-body"><p>いつもお世話になっております。株式会社サンプルの佐藤です。</p><p>先日お送りいただいた11月分の請求書について、宛名を「株式会社サンプル 経理部」に変更していただくことは可能でしょうか。社内の経費精算の都合で、部署名まで入っている必要があるとのことでした。</p><p>お手数ですが、再発行いただけますと幸いです。あわせて、来月以降の請求書も同じ宛名にしていただけると助かります。</p><p>どうぞよろしくお願いいたします。</p><p class="text-sub">――<br>株式会社サンプル 経理部<br>佐藤 健</p></div></div>
+  <div class="bar-bottom"><div class="bar"><button class="btn">転送</button><button class="btn">あとで</button><span class="grow"></span><button class="btn-fill">返信する</button></div></div></section>
+</div>'''
+
+# --- settings: one long window with big sections ---
+SETTINGS=f'''<div class="pg pg-settings"><div class="st-wrap">
+ <div class="header"><h1>設定</h1></div>
+ <section class="region role-gray">
+  <div class="sec"><div class="region-title">アカウント</div>
+   <div class="pgrid">{field("名前","名前","村上 彩")}{field("メールアドレス","メール","aya.murakami@helpline.jp")}{field("役職","役職","サポートリーダー")}{field("電話番号","090-0000-0000")}</div></div>
+  <div class="sec"><div class="region-title">通知</div>{toggle("新しいチケット","担当になったときに通知する",True)}{toggle("返信期限","期限の1時間前に通知する",True)}{toggle("週のまとめ","毎週月曜の朝にメールで送る",False)}{toggle("AIの提案","似た問い合わせが増えたときに知らせる",True)}</div>
+  <div class="sec"><div class="region-title">表示</div><div class="bar"><span style="width:120px">テーマ</span><button class="tab is-on">ダーク</button><button class="tab">ライト</button><button class="tab">システムに合わせる</button></div><div class="bar" style="margin-top:12px"><span style="width:120px">文字の大きさ</span><button class="tab">小</button><button class="tab is-on">中</button><button class="tab">大</button></div></div>
+  <div class="sec"><div class="bar"><span class="grow"></span><button class="btn">キャンセル</button><button class="btn-fill">保存する</button></div></div>
+ </section>
+ <section class="region role-red"><div class="region-title">危険な操作</div><div class="prow" style="margin-top:8px"><div class="lines" style="flex:1"><span>ワークスペースを削除</span><span class="text-sub">すべてのチケットと顧客情報が消えます。元に戻せません。</span></div><button class="btn-fill">削除する</button></div></section>
+</div></div>'''
+
+# --- kanban: many columns, scrolls sideways ---
+cols=[("未着手","gray",["ダークモードの切り替え","PDF出力のレイアウト崩れ","権限一覧の文言見直し"]),("進行中","blue",["Slack連携の再接続","検索インデックスの更新","CSV出力の文字コード","請求書の宛名項目"]),("レビュー","purple",["二段階認証の解除フロー","通知メールのテンプレート"]),("止まっている","red",["SAML設定（先方の返事待ち）"]),("完了","green",["ログイン後の白画面","画像アップロードの中断","レート上限の引き上げ","過去データの移行"])]
+who=["佐藤","田中","鈴木","高橋","伊藤"]
+kb="".join(f'''<section class="region role-{r} kcol"><div class="bar"><span class="region-title">{n}</span><span class="text-sub">{len(cs)}</span><span class="grow"></span><button class="btn-icon" aria-label="追加">{ic("plus")}</button></div><div class="kcards">{''.join(f'<div class="kcard tmp"><div>{c}</div><div class="bar"><span class="text-sub">#{4700+i*7+j}</span><span class="grow"></span><span class="av sm">{who[(i+j)%5][0]}</span></div></div>' for j,c in enumerate(cs))}</div></section>''' for i,(n,r,cs) in enumerate(cols))
+KANBAN=f'''<div class="pg pg-kanban"><div class="header"><h1>開発ボード</h1><button class="btn">スプリント 24 {ic("down",16)}</button><span class="grow"></span><button class="btn">絞り込み</button><button class="btn-fill" style="--h:262;--button-chroma:.16">タスクを追加</button></div><div class="kb">{kb}</div></div>'''
+
+# --- chat: conversation list / chat / side info ---
+convs=[("ログイン不具合の調査","5分前",True),("請求書の宛名変更","1時間前",False),("週次レポートの下書き","昨日",False),("新人向けFAQの整理","昨日",False),("Slack連携の再現手順","月曜",False),("年間プランの見積もり","先週",False)]
+cl="".join(f'<a class="nav{" is-cur" if c else ""}" href="#" style="height:auto;padding:10px 12px"><span class="lines" style="flex:1"><span>{n}</span><span class="text-sub">{t}</span></span></a>' for n,t,c in convs)
+CHAT=f'''<div class="pg pg-chat">
+ <section class="region role-gray ch-list"><div class="bar" style="margin-bottom:12px"><span class="region-title">会話</span><span class="grow"></span><button class="btn-icon" aria-label="新しい会話">{ic("plus")}</button></div>{cl}</section>
+ <section class="region role-purple ch-main"><div class="bar-top"><div class="bar"><span class="region-title">ログイン不具合の調査</span><span class="grow"></span><button class="tab is-on">チャット</button><button class="tab">メモ</button></div></div>
+  <div class="region-scroll"><div class="chcol">
+   <div class="msg"><span class="text-sub">あなた　15:30</span><div class="me" style="align-self:flex-start">今朝からログイン後に白い画面になるって問い合わせが増えてる。原因の見当をつけたい</div></div>
+   <div class="msg"><span class="text-sub">AI　15:31</span><p>昨日 22時のリリース以降に集中しています。問い合わせ 14 件のうち 12 件が Safari で、共通して「認証トークンの更新に失敗」というエラーが出ています。</p><p>リリースで変わった認証まわりの変更は 2 つです。</p><ol><li>セッションの保存先を Cookie から localStorage に移した</li><li>トークンの更新間隔を 15 分から 5 分に短くした</li></ol><p>Safari は条件によって localStorage を消すことがあるので、1 つ目が原因の可能性が高いです。</p></div>
+   <div class="msg"><span class="text-sub">あなた　15:33</span><div class="me" style="align-self:flex-start">回避策は？お客さんにすぐ案内できるもの</div></div>
+   <div class="msg"><span class="text-sub">AI　15:34</span><p>すぐ案内できるのは次の 2 つです。</p><ul><li>Chrome など Safari 以外のブラウザでログインする</li><li>Safari の「サイト越えトラッキングを防ぐ」を一時的に切る</li></ul><p>2 つ目は設定変更をお願いすることになるので、まずは 1 つ目を案内するのがおすすめです。</p></div>
+  </div></div>
+  <div class="bar-bottom"><div class="bar"><label class="tmp-field tmp"><input placeholder="メッセージを入力"></label><button class="btn-fill" aria-label="送信">{ic("send")}</button></div></div></section>
+ <section class="region role-sky ch-side"><div class="region-title">関連するもの</div><div class="text-sub" style="margin:16px 0 4px">チケット</div>{''.join(f'<a class="cite-row" href="#"><span class="text-sub mono">#{n}</span><span>{t}</span></a>' for n,t in [(4821,"ログイン後に画面が真っ白になる"),(4815,"検索結果が古いまま"),(4806,"権限設定が反映されない")])}<div class="text-sub" style="margin:16px 0 4px">リリース</div><a class="cite-row" href="#"><span class="text-sub mono">v2.14</span><span>11月17日 22:00 認証まわりの変更</span></a><div class="text-sub" style="margin:16px 0 4px">担当</div><div class="team"><span class="av">鈴</span><div class="lines"><span>鈴木 一郎</span><span class="text-sub">認証まわり</span></div></div></section>
+</div>'''
+
+# --- editor: toolbar + outline / document / comments ---
+EDITOR=f'''<div class="pg pg-editor">
+ <div class="header ed-tools"><h1>FAQの整理</h1><span class="text-sub">保存済み</span><span class="grow"></span><button class="btn-icon" aria-label="元に戻す">{ic("sort")}</button><button class="btn-icon" aria-label="検索">{ic("search")}</button><button class="btn">共有</button><button class="btn-fill" style="--h:150;--button-chroma:.16">公開する</button></div>
+ <section class="region role-gray ed-outline"><div class="region-title">目次</div>{''.join(f'<a class="nav{" is-cur" if i==1 else ""}" href="#" style="height:32px"><span>{t}</span></a>' for i,t in enumerate(["はじめに","ログインできない","請求・支払い","データの移行","よくある間違い"]))}</section>
+ <section class="region role-blue ed-doc"><div class="region-scroll"><article class="doc"><h2>ログインできない</h2><p class="text-sub">最終更新：村上 彩　11月18日</p><p>ログインできない問い合わせは、原因がいくつかに分かれます。まずはお客さまの状況を確かめて、下のどれに当たるかを切り分けてください。</p><h3>パスワードを忘れた</h3><p>ログイン画面の「パスワードを忘れた場合」から再設定のメールを送れます。メールが届かない場合は、迷惑メールフォルダと、登録しているアドレスが合っているかを確認してもらいます。</p><h3>ログイン後に画面が真っ白になる</h3><p>11月17日のリリース以降、Safari で起きています。修正までの間は、Chrome などほかのブラウザでのログインを案内してください。</p><h3>二段階認証のコードが届かない</h3><p>端末の時刻がずれているとコードが合わないことがあります。端末の時刻を自動設定にしてもらってから、もう一度試してもらいます。</p></article></div></section>
+ <section class="region role-yellow ed-comments"><div class="region-title">コメント</div>{''.join(f'<div class="cm"><div class="bar"><span class="av sm">{a[0]}</span><span>{a}</span><span class="grow"></span><span class="text-sub">{t}</span></div><p>{c}</p></div>' for a,t,c in [("田中","10分前","Safariの件、修正予定日も書いておくと問い合わせが減りそうです"),("鈴木","1時間前","二段階認証のところ、Androidの設定手順も足したいです"),("村上","昨日","目次の順番を問い合わせの多い順に並べ替えました")])}<div class="bar" style="margin-top:12px"><label class="tmp-field tmp"><input placeholder="コメントを追加"></label></div></section>
+</div>'''
+
+# --- phone width ---
+PHONE=f'''<div class="pg pg-phone"><div class="phone">
+ <div class="header" style="padding:8px 4px"><h1 style="font-size:20px">チケット</h1><span class="grow"></span><button class="btn-icon" aria-label="検索">{ic("search")}</button></div>
+ <div class="bar" style="padding:0 4px 12px;flex-wrap:nowrap;overflow:auto"><button class="chip is-on">すべて</button><button class="chip">未対応</button><button class="chip">自分</button><button class="chip">高</button></div>
+ <section class="region role-blue ph-list"><div class="region-scroll">{''.join(f'<div class="mrow"><div class="mtop"><span class="mfrom">#{4821-i}</span><span class="text-sub">{t}</span></div><div class="msubj">{sj}</div><div class="bar" style="margin-top:4px"><span class="tmp-tag tmp" style="--th:{cats[c]}">{c}</span><span class="st" style="--th:20"><i></i>未対応</span></div></div>' for i,((sj,c,p),t) in enumerate(zip(subjects[:7],["3分前","9分前","14分前","22分前","31分前","47分前","58分前"])))}</div></section>
+ <div class="bar" style="padding:12px 4px 0"><button class="btn" style="flex:1">絞り込み</button><button class="btn-fill" style="flex:1">新規作成</button></div>
+</div></div>'''
+
+PAGES=INBOX+SETTINGS+KANBAN+CHAT+EDITOR+PHONE
+PAGECSS='''
+/* ---- more sample screens ---- */
+.pg{display:none;box-sizing:border-box;padding:16px;gap:16px}
+body[data-page="inbox"] .pg-inbox,body[data-page="settings"] .pg-settings,body[data-page="kanban"] .pg-kanban,body[data-page="chat"] .pg-chat,body[data-page="editor"] .pg-editor,body[data-page="phone"] .pg-phone{display:grid}
+body:not([data-page="dash"]) #app{display:none}
+.pg .header{grid-column:1 / -1}
+.pg .nav{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;color:var(--text-body);text-decoration:none}
+.pg .nav.is-cur{background:rgba(255,255,255,.1);color:var(--text-primary)}
+.pg .nav b{margin-left:auto;font-weight:400;font-size:12px;color:var(--text-sub)}
+.pg .sep{height:1px;background:rgba(255,255,255,.08);margin:12px 8px}
+.av.sm{width:22px;height:22px;font-size:11px}
+/* inbox */
+.pg-inbox{grid-template-columns:220px minmax(280px,380px) minmax(0,1fr);height:100vh}
+.ib-folders{display:flex;flex-direction:column;gap:2px;min-height:0}
+.ib-list,.ib-read{padding:0;display:flex;flex-direction:column;min-height:0}
+.ib-list .region-scroll,.ib-read .region-scroll{flex:1;min-height:0}
+.ib-read .region-scroll{padding:0 var(--space-window) var(--space-window)}
+.mrow{margin:0 var(--space-window);padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.mrow+.mrow{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.mrow.is-sel{background:rgba(255,255,255,.07)}
+.mtop{display:flex;justify-content:space-between;gap:8px;width:100%}
+.mfrom{color:var(--text-primary)} .unread .mfrom,.unread .msubj{font-weight:700}
+.msubj{color:var(--text-primary)} .mprev{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-subj{margin:8px 0 16px;font-size:22px;color:var(--text-primary)}
+.rd-meta{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.rd-body{max-width:680px} .rd-body p{margin:0 0 16px}
+@media (max-width:1100px){.pg-inbox{grid-template-columns:minmax(260px,340px) minmax(0,1fr)} .ib-folders{display:none}}
+@media (max-width:760px){.pg-inbox{grid-template-columns:1fr;height:auto} .ib-read{display:none} .ib-list{height:80vh}}
+/* settings */
+.pg-settings{justify-items:center;grid-template-columns:minmax(0,1fr)}
+.st-wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px}
+.st-wrap .header{display:flex;align-items:center;gap:8px}
+.sec+.sec{margin-top:32px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.pf{display:flex;flex-direction:column;gap:4px} .pf .tmp-field{flex:none}
+.prow{display:flex;align-items:center;gap:16px;padding:12px 0}
+.prow+.prow{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+/* kanban */
+.pg-kanban{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100vh}
+.pg-kanban .header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:16px;overflow-x:auto;min-height:0;align-items:start}
+.kcol{display:flex;flex-direction:column;gap:12px;max-height:100%;min-height:0}
+.kcards{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.kcard{padding:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;color:var(--text-primary)}
+/* chat */
+.pg-chat{grid-template-columns:260px minmax(0,1fr) 300px;height:100vh}
+.ch-list{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0}
+.ch-main{padding:0;display:flex;flex-direction:column;min-height:0}
+.ch-main .region-scroll{flex:1;min-height:0;padding:0 var(--space-window)}
+.chcol{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-bottom:16px}
+.chcol ol,.chcol ul{margin:8px 0;padding-left:1.4em}
+.ch-side{overflow:auto;min-height:0}
+.cite-row{display:flex;gap:8px;align-items:baseline;padding:8px 0;color:var(--text-body);text-decoration:none;box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+@media (max-width:1100px){.pg-chat{grid-template-columns:220px minmax(0,1fr)} .ch-side{display:none}}
+@media (max-width:760px){.pg-chat{grid-template-columns:1fr} .ch-list{display:none} .ch-main{height:85vh}}
+/* editor */
+.pg-editor{grid-template-columns:220px minmax(0,1fr) 300px;grid-template-rows:auto 1fr;height:100vh}
+.ed-tools{grid-column:1 / -1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ed-outline{display:flex;flex-direction:column;gap:2px;min-height:0}
+.ed-doc{padding:0;display:flex;flex-direction:column;min-height:0}
+.ed-doc .region-scroll{flex:1;min-height:0;padding:var(--space-window) 32px}
+.doc{max-width:680px;margin:0 auto} .doc h2{font-size:26px;margin:8px 0 4px;color:var(--text-primary)} .doc h3{font-size:18px;margin:32px 0 8px;color:var(--text-primary)} .doc p{margin:0 0 16px}
+.ed-comments{overflow:auto;min-height:0}
+.cm{padding:12px 0;display:flex;flex-direction:column;gap:6px} .cm+.cm{box-shadow:0 -1px 0 rgba(255,255,255,.07)} .cm p{margin:0}
+@media (max-width:1100px){.pg-editor{grid-template-columns:minmax(0,1fr) 280px} .ed-outline{display:none}}
+@media (max-width:760px){.pg-editor{grid-template-columns:1fr;height:auto} .ed-comments{max-height:none}}
+/* phone */
+.pg-phone{justify-items:center;grid-template-columns:minmax(0,1fr)}
+.phone{width:390px;max-width:100%;height:800px;max-height:calc(100vh - 32px);box-sizing:border-box;padding:12px;background:#121214;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column}
+.phone .header{display:flex;align-items:center;gap:8px}
+.ph-list{flex:1;min-height:0;padding:0;display:flex;flex-direction:column}
+.ph-list .region-scroll{flex:1;min-height:0}
+'''
 
 html=f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -170,15 +323,16 @@ html=f'''<!DOCTYPE html>
 .tmp-check{{position:relative;width:18px;height:18px;flex:none;cursor:pointer}}
 .tmp-check input{{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}}
 .tmp-check span{{position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}}
-.tmp-check input:checked+span{{background:oklch(.58 .16 var(--h));box-shadow:none}}
+.tmp-check input:checked+span{{background:oklch(.58 var(--button-chroma) var(--h));box-shadow:none}}
 .tmp-check input:checked+span::after{{content:"";position:absolute;left:6px;top:2.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}}
 .tmp-toggle{{position:relative;width:40px;height:24px;flex:none}}
 .tmp-toggle input{{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}}
 .tmp-toggle span{{position:absolute;inset:0;background:rgba(255,255,255,.14)}}
 .tmp-toggle span::after{{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;transition:.2s}}
-.tmp-toggle input:checked+span{{background:oklch(.58 .16 var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
+.tmp-toggle input:checked+span{{background:oklch(.58 var(--button-chroma) var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
+{PAGECSS}
 /* ---- review panel (not part of the UI) ---- */
 .allroles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}}
 .allroles .region{{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}}
@@ -267,12 +421,17 @@ html=f'''<!DOCTYPE html>
  </section>
 </div>
 
+{PAGES}
+
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
+<span class="lab">サンプル画面</span><button data-p="dash" class="on">ダッシュボード</button><button data-p="inbox">受信箱（3列）</button><button data-p="settings">設定（1枚の長いウィンドウ）</button><button data-p="kanban">カンバン（横スクロール）</button><button data-p="chat">チャット</button><button data-p="editor">文書エディタ</button><button data-p="phone">スマホ幅</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
 if(innerWidth<1180)document.querySelector(".review").open=false;
-document.getElementById("tg").onclick=e=>{{e.target.classList.toggle("on",document.getElementById("app").classList.toggle("show-tmp"))}};
+document.getElementById("tg").onclick=e=>{{e.target.classList.toggle("on",document.body.classList.toggle("show-tmp"))}};
+document.body.dataset.page="dash";
+document.querySelectorAll(".review button[data-p]").forEach(b=>b.onclick=()=>{{document.querySelectorAll(".review button[data-p]").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.body.dataset.page=b.dataset.p;scrollTo(0,0);}});
 document.querySelectorAll(".tr input").forEach(c=>c.onchange=()=>{{c.closest(".tr").classList.toggle("is-sel",c.checked);document.querySelector(".selinfo").textContent=document.querySelectorAll(".tr input:checked").length+"件を選択中"}});
 </script>
 
