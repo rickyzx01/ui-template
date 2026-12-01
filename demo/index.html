@@ -110,6 +110,10 @@ body {
     oklch(0.52 var(--button-chroma) calc(var(--h) + var(--fill-shift) * 0.66)));
 }
 
+/* tabs and chips: the button frame and shadow are NOT applied (their look is not decided yet).
+   Unselected look below is provisional. */
+:is(.tab, .chip) { background: rgba(255, 255, 255, 0.08); border-image: none; box-shadow: none; }
+
 /* selected tab / chip: filled white, label inverted. Colour means "press", white means "chosen". */
 :is(.tab, .chip).is-on { background: rgba(255,255,255,0.92); color: #161618; }
 
