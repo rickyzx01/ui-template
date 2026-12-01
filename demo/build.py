@@ -78,28 +78,21 @@ navh="".join(f'<a class="nav tmp{" is-cur" if on else ""}" href="#">{ic(i)}<span
 
 team=[("佐藤","4件対応中",True),("田中","3件対応中",True),("鈴木","2件対応中",True),("高橋","休憩中",False),("伊藤","3件対応中",True),("渡辺","オフライン",False)]
 
-# ---- mist (based on research on clean gradients) ----
-# - mixed in oklab, each blob fades to its own colour at 0 alpha (no grey "transparent")
-# - 3-4 colour points with clearly different lightness (one light, mids, one dark) for depth
-# - neighbouring hues only (within ~30deg of the role hue); warm roles shift toward red/pink, not yellow, to avoid brown
-# - moderate chroma; optional fine grain
-def node(x,y,w,h,L,shift):
-  hue=f"calc(var(--h) + var(--dir) * {shift})"
-  col=f"oklch({L} var(--mc) {hue}"
-  return f"radial-gradient({w}% {h}% at {x}% {y}% in oklab, {col}), {col} / 0) 72%)"
-BASE="linear-gradient(oklch(.22 calc(var(--mc) * .7) calc(var(--h) + var(--dir) * 15)), oklch(.22 calc(var(--mc) * .7) calc(var(--h) + var(--dir) * 15)))"
-NOISE="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")"
+# ---- window surface: a plain linear gradient of two neighbouring hues ----
+# mixed in oklab; lighter at the start, darker at the end; warm roles shift toward red/pink to avoid brown
+def lin(angle,L1,L2,shift):
+  c1=f"oklch({L1} var(--mc) var(--h))"
+  c2=f"oklch({L2} var(--mc) calc(var(--h) + var(--dir) * {shift}))"
+  return f"linear-gradient({angle} in oklab, {c1}, {c2})"
 EMPTY="linear-gradient(transparent,transparent)"
-def pad(layers,top=EMPTY): return [top]+layers+[EMPTY]*(6-len(layers))+[BASE]
-FOUR=[node(25,20,60,75,".33",0),node(80,30,70,90,".27",30),node(30,85,70,90,".26",15),node(85,95,60,80,".17",30)]
-THREE=[node(20,20,65,80,".33",0),node(85,60,75,95,".26",30),node(40,100,70,80,".17",15)]
+def pad(layer): return [EMPTY]*7+[layer]
 MIST="\n".join([
- ".app .region{--dir:1;--mc:calc(var(--button-chroma) * .42)}",
+ ".app .region{--dir:1;--mc:calc(var(--button-chroma) * .4)}",
  ".app :is(.role-red,.role-orange,.role-yellow).region{--dir:-1}",
- ".v1 .region{--fill:"+", ".join(pad(FOUR))+"}",
- ".v2 .region{--fill:"+", ".join(pad(FOUR,NOISE))+"}",
- ".v3 .region{--fill:"+", ".join(pad(THREE))+"}",
- ".v4 .region{--fill:"+", ".join(pad(FOUR))+";--mc:calc(var(--button-chroma) * .6)}",
+ ".v1 .region{--fill:"+", ".join(pad(lin("135deg",".29",".21",30)))+"}",
+ ".v2 .region{--fill:"+", ".join(pad(lin("180deg",".28",".21",30)))+"}",
+ ".v3 .region{--fill:"+", ".join(pad(lin("135deg",".26",".22",30)))+"}",
+ ".v4 .region{--fill:"+", ".join(pad(lin("135deg",".29",".21",0)))+"}",
 ])
 
 html=f'''<!DOCTYPE html>
@@ -302,7 +295,7 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">もや</span><button data-g="v" data-v="v1" class="on">4点・明暗あり</button><button data-g="v" data-v="v2">4点＋細かいざらつき</button><button data-g="v" data-v="v3">3点・シンプル</button><button data-g="v" data-v="v4">4点・鮮やかめ（比較）</button>
+<span class="lab">面のグラデーション</span><button data-g="v" data-v="v1" class="on">斜め</button><button data-g="v" data-v="v2">縦（上から下）</button><button data-g="v" data-v="v3">斜め・明暗の差を小さく</button><button data-g="v" data-v="v4">斜め・1色（色相を変えない）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
