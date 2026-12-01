@@ -15,11 +15,12 @@
   --text-primary: #f2f2f4;
   --text-body: rgba(255, 255, 255, 0.9);
   --text-sub: rgba(255, 255, 255, 0.6);
-  /* size: set these two by hand; every radius is calculated from them */
+  /* size */
   --button-height: 34px;
   --space-window: 16px;
-  --radius-button: calc(var(--button-height) / 2);                 /* button ends are half circles */
-  --radius-window: calc(var(--radius-button) + var(--space-window)); /* window corner is concentric with a button inside it */
+  /* corners are square everywhere */
+  --radius-button: 0;
+  --radius-window: 0;
 }
 
 /* ================= roles ================= */
@@ -63,11 +64,11 @@ body {
   padding: var(--space-window);
 }
 .region-title { color: var(--text-primary); font-size: var(--size-title); font-weight: 700; }
-/* a scrolling area inside a window: cut to the window's rounded corners */
+/* a scrolling area inside a window */
 .region-scroll { overflow: auto; border-radius: var(--radius-window); }
 
 /* ================= buttons ================= */
-/* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own. Ends are half circles. */
+/* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own. */
 :is(.btn, .btn-fill, .btn-icon, .tab, .chip) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   box-sizing: border-box; height: var(--button-height); padding: 0 16px; border-radius: var(--radius-button);
@@ -77,7 +78,7 @@ body {
   /* provisional: plain look for buttons without colour (not decided yet) */
   background: rgba(255,255,255,0.08);
 }
-/* icon only: a circle */
+/* icon only: a square */
 .btn-icon { width: var(--button-height); padding: 0; }
 
 /* coloured button: at most one per window. The window's role hue, medium lightness, high saturation, lit from the top-left. */

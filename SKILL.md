@@ -23,7 +23,7 @@ description: Use when building or restyling the UI of a web app (HTML/CSS, React
 - タブやチップで選んでいるものは `.is-on`
 - 説明を補足するセカンダリラベルは非推奨。配置で説明・理解させられないのはレイアウトの問題なので、ラベルを足すのではなく配置を直す
 - 文字は折り返す。ウィンドウからはみ出す要素を置かない
-- 大きさを変えるときは、`--button-height` と `--space-window` だけを変える。角の丸さは自動で計算される
+- 角は丸めない（ウィンドウもボタンも）
 
 ## 余白の目安
 
@@ -52,11 +52,11 @@ description: Use when building or restyling the UI of a web app (HTML/CSS, React
 | --- | --- |
 | `.region role-◯◯` | ウィンドウ |
 | `.region-title` | ウィンドウの見出し |
-| `.region-scroll` | ウィンドウの中でスクロールする部分。ウィンドウの角に合わせて切れる |
+| `.region-scroll` | ウィンドウの中でスクロールする部分 |
 | `.text-sub` | 補足の文字（時刻、名前など） |
 | `.btn` | 色をつけないボタン |
 | `.btn-fill` | 色つきボタン（ウィンドウの役割の色になる。グレーのウィンドウでは灰色） |
-| `.btn-icon` | アイコンだけのボタン（正円） |
+| `.btn-icon` | アイコンだけのボタン（正方形） |
 | `.tab` / `.chip` | タブ・チップ。選んでいるものに `.is-on` |
 | `disabled` / `.is-disabled` | 押せない状態（どのボタンにも使える） |
 
