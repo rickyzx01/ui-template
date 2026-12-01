@@ -179,18 +179,15 @@ html=f'''<!DOCTYPE html>
 .tmp-toggle input:checked+span{{background:oklch(.58 .16 var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
-/* ---- candidates under review: buttons without colour ---- */
-:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){{--bline:oklch(.62 calc(var(--button-chroma) * .55) var(--h))}}
-.b1 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.08)}}
-.b2 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;border:1px solid rgba(255,255,255,.22)}}
-.b3 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;border:1px solid var(--bline)}}
-.b4 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
-.b5 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14)}}
-.b6 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:color-mix(in oklch,oklch(.58 var(--button-chroma) var(--h)) 16%,transparent);border:1px solid color-mix(in oklch,var(--bline) 70%,transparent)}}
-.b7 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;box-shadow:inset 0 -1px 0 var(--bline)}}
-.b8 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1)}}
-.b9 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.34 calc(var(--button-chroma)*.4) var(--h)),oklch(.26 calc(var(--button-chroma)*.4) calc(var(--h) + 20)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
-.b10 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:transparent;color:color-mix(in oklch,var(--r-glow) 85%,white)}}
+/* ---- candidates under review: buttons without colour (brighter than the window, to sit in front) ---- */
+:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){{--bline:oklch(.62 calc(var(--button-chroma) * .55) var(--h));--bline2:oklch(.74 calc(var(--button-chroma) * .55) var(--h))}}
+.b9 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.34 calc(var(--button-chroma)*.4) var(--h)),oklch(.26 calc(var(--button-chroma)*.4) calc(var(--h) + var(--fill-shift) * .66)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
+.c1 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.40 calc(var(--button-chroma)*.4) var(--h)),oklch(.32 calc(var(--button-chroma)*.4) calc(var(--h) + var(--fill-shift) * .66)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
+.c2 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.40 calc(var(--button-chroma)*.4) var(--h)),oklch(.32 calc(var(--button-chroma)*.4) calc(var(--h) + var(--fill-shift) * .66)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline2), color-mix(in oklch,var(--bline2) 45%,transparent) 50%, var(--bline2)) 1}}
+.c3 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.47 calc(var(--button-chroma)*.4) var(--h)),oklch(.38 calc(var(--button-chroma)*.4) calc(var(--h) + var(--fill-shift) * .66)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline2), color-mix(in oklch,var(--bline2) 45%,transparent) 50%, var(--bline2)) 1}}
+.c4 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.42 calc(var(--button-chroma)*.4) var(--h)),oklch(.34 calc(var(--button-chroma)*.4) calc(var(--h) + var(--fill-shift) * .66)));border:1px solid transparent;border-image:linear-gradient(135deg, rgba(255,255,255,.55), color-mix(in oklch,rgba(255,255,255,.55) 45%,transparent) 50%, rgba(255,255,255,.55)) 1}}
+.c5 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.42 calc(var(--button-chroma)*.4) var(--h)),oklch(.34 calc(var(--button-chroma)*.4) calc(var(--h) + var(--fill-shift) * .66)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline2), color-mix(in oklch,var(--bline2) 45%,transparent) 50%, var(--bline2)) 1;box-shadow:0 2px 0 rgba(0,0,0,.35)}}
+.c6 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:linear-gradient(135deg in oklab,oklch(.42 calc(var(--button-chroma)*.4) var(--h)),oklch(.34 calc(var(--button-chroma)*.4) calc(var(--h) + 0)));border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline2), color-mix(in oklch,var(--bline2) 45%,transparent) 50%, var(--bline2)) 1}}
 
 /* ---- review panel (not part of the UI) ---- */
 .allroles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}}
@@ -203,7 +200,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app b1" id="app">
+<div class="app c2" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -281,7 +278,7 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">色をつけないボタン</span><button data-g="b" data-v="b1" class="on">今（白い薄い面）</button><button data-g="b" data-v="b2">白い線だけ</button><button data-g="b" data-v="b3">役割の色の線だけ</button><button data-g="b" data-v="b4">角が光る線（ウィンドウと同じ）</button><button data-g="b" data-v="b5">白い面＋白い線</button><button data-g="b" data-v="b6">役割の色の面＋線</button><button data-g="b" data-v="b7">下線だけ</button><button data-g="b" data-v="b8">暗く沈む面＋細い線</button><button data-g="b" data-v="b9">小さなウィンドウ（斜めの面＋角が光る線）</button><button data-g="b" data-v="b10">文字だけ（役割の色の文字）</button>
+<span class="lab">色をつけないボタン</span><button data-g="b" data-v="b9">前の「小さなウィンドウ」（比較）</button><button data-g="b" data-v="c1">少し明るく</button><button data-g="b" data-v="c2" class="on">少し明るく＋線も明るく</button><button data-g="b" data-v="c3">かなり明るく</button><button data-g="b" data-v="c4">明るく＋線は白寄り</button><button data-g="b" data-v="c5">明るく＋下に薄い影</button><button data-g="b" data-v="c6">明るく・1色（色相を変えない）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
