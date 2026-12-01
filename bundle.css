@@ -24,7 +24,7 @@
 }
 
 /* ================= roles ================= */
-/* One role = one hue. A role sets: --r-base (window surface), --r-glow (light on the window),
+/* One role = one hue. A role sets: --r-base (window surface), --r-glow (a light tint of the role colour),
    --h and --button-chroma (coloured button). Gray is the common role and the default. */
 :root, .role-gray { --h: 0; --button-chroma: 0; --r-base: oklch(0.37 0 0); --r-glow: oklch(0.88 0 0); } /* グレー */
 .role-red    { --h: 20; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 20); --r-glow: oklch(0.72 0.15 20); } /* 赤 */
@@ -50,16 +50,11 @@ body {
 .text-sub { color: var(--text-sub); font-size: var(--size-sub); }
 
 /* ================= window ================= */
-/* Lit, not an object: its own colour glows softly from the top-left and it darkens toward the bottom-right.
-   Content is not clipped, so menus and popovers can stick out. (A 1px solid line is decided; its colour is not yet.) */
+/* A flat surface in the role colour. Content is not clipped, so menus and popovers can stick out. (A 1px solid line is decided; its colour is not yet.) */
 .region {
   position: relative;
   box-sizing: border-box;
-  background:
-    radial-gradient(90% 70% at 0% 0%, color-mix(in oklch, var(--r-glow) 16%, transparent), transparent 60%),
-    radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,0.05), rgba(255,255,255,0) 55%),
-    radial-gradient(120% 100% at 100% 100%, rgba(0,0,0,0.22), rgba(0,0,0,0) 55%),
-    var(--r-base);
+  background: var(--r-base);
   border-radius: var(--radius-window);
   padding: var(--space-window);
 }
@@ -81,10 +76,10 @@ body {
 /* icon only: a square */
 .btn-icon { width: var(--button-height); padding: 0; }
 
-/* coloured button: at most one per window. The window's role hue, medium lightness, high saturation, lit from the top-left. */
+/* coloured button: at most one per window. One flat colour: the window's role hue, medium lightness, high saturation. */
 .btn-fill {
   color: #fff;
-  background: linear-gradient(135deg, oklch(0.64 var(--button-chroma) var(--h)), oklch(0.50 calc(var(--button-chroma) * 0.9) var(--h)));
+  background: oklch(0.58 var(--button-chroma) var(--h));
 }
 
 /* selected tab / chip: filled white, label inverted. Colour means "press", white means "chosen". */
