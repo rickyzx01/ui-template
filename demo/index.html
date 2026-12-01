@@ -83,23 +83,29 @@ body {
 .region-scroll { overflow: auto; }
 
 /* ================= buttons ================= */
-/* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own. */
+/* .btn, .btn-fill, .btn-icon, .tab and .chip each work on their own.
+   Frame: a 1px nearly colourless line, strong at the top-left and bottom-right corners, half at the other two. */
 :is(.btn, .btn-fill, .btn-icon, .tab, .chip) {
+  --btn-line: oklch(0.74 calc(var(--button-chroma) * 0.12) var(--h));
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   box-sizing: border-box; height: var(--button-height); padding: 0 16px;
   position: relative; vertical-align: middle;
   font: inherit; font-weight: 400; color: var(--text-primary); text-decoration: none;
-  cursor: pointer; white-space: nowrap; border: 0;
-  /* provisional: plain look for buttons without colour (not decided yet) */
-  background: rgba(255,255,255,0.08);
+  cursor: pointer; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.12);                       /* buttons without colour: a white veil */
+  border: 1px solid transparent;
+  border-image: linear-gradient(135deg, var(--btn-line), color-mix(in oklch, var(--btn-line) 45%, transparent) 50%, var(--btn-line)) 1;
 }
 /* icon only: a square */
 .btn-icon { width: var(--button-height); padding: 0; }
 
-/* coloured button: at most one per window. One flat colour: the window's role hue, medium lightness, high saturation. */
+/* coloured button: at most one per window. The window's role colour as a diagonal gradient,
+   lighter at the top-left, hue shifted the same way as the window surface. */
 .btn-fill {
   color: #fff;
-  background: oklch(0.58 var(--button-chroma) var(--h));
+  background: linear-gradient(135deg in oklab,
+    oklch(0.62 var(--button-chroma) var(--h)),
+    oklch(0.52 var(--button-chroma) calc(var(--h) + var(--fill-shift) * 0.66)));
 }
 
 /* selected tab / chip: filled white, label inverted. Colour means "press", white means "chosen". */
@@ -107,7 +113,7 @@ body {
 
 /* can't press (provisional, not decided yet): faint surface, one thin line, dimmed label. */
 :is(.btn, .btn-fill, .btn-icon, .tab, .chip):is(:disabled, .is-disabled) {
-  cursor: not-allowed; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  cursor: not-allowed; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); border-image: none;
   background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.38);
 }
 .btn-fill:is(:disabled, .is-disabled) {
@@ -211,12 +217,13 @@ body {
 .tmp-toggle input:checked+span{background:oklch(.58 .16 var(--h))} .tmp-toggle input:checked+span::after{transform:translateX(16px)}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 
-/* ---- candidate under review: buttons without colour = a white veil + the corner-lit 1px line; how strong the veil is ---- */
-:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){--bline:oklch(.74 calc(var(--button-chroma) * .12) var(--h))} /* nearly colourless: a faint trace of the role colour */
-.w1 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){background:rgba(255,255,255,.08);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}
-.w2 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){background:rgba(255,255,255,.12);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}
-.w3 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){background:rgba(255,255,255,.16);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}
-.w4 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){background:rgba(255,255,255,.20);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}
+/* ---- candidate under review: button shadow, to make buttons float ---- */
+.s0 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){box-shadow:none}
+.s1 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.s2 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.s3 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.s4 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.s5 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){box-shadow:0 3px 0 rgba(0,0,0,.45)}
 
 /* ---- review panel (not part of the UI) ---- */
 .allroles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
@@ -229,7 +236,7 @@ body {
 @media (max-width:1180px){.review{left:auto;right:16px;bottom:16px}}
 .show-tmp .tmp{outline:1px dashed #ffd60a;outline-offset:1px}
 </style></head><body>
-<div class="app w2" id="app">
+<div class="app s2" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -307,7 +314,7 @@ body {
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">色をつけないボタン（白を乗せる強さ）</span><button data-g="b" data-v="w1">白 8%（今）</button><button data-g="b" data-v="w2" class="on">白 12%</button><button data-g="b" data-v="w3">白 16%</button><button data-g="b" data-v="w4">白 20%</button>
+<span class="lab">ボタンの影</span><button data-g="s" data-v="s0">なし（今）</button><button data-g="s" data-v="s1">下に1pxの暗い線</button><button data-g="s" data-v="s2" class="on">小さくぼかした影</button><button data-g="s" data-v="s3">大きくぼかした影</button><button data-g="s" data-v="s4">硬い影（右下にずらす）</button><button data-g="s" data-v="s5">硬い影（真下にずらす）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${g}"]`).forEach(x=>{x.classList.remove("on");a.classList.remove(x.dataset.v)});b.classList.add("on");a.classList.add(b.dataset.v);});

@@ -179,12 +179,13 @@ html=f'''<!DOCTYPE html>
 .tmp-toggle input:checked+span{{background:oklch(.58 .16 var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
-/* ---- candidate under review: buttons without colour = a white veil + the corner-lit 1px line; how strong the veil is ---- */
-:is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)){{--bline:oklch(.74 calc(var(--button-chroma) * .12) var(--h))}} /* nearly colourless: a faint trace of the role colour */
-.w1 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.08);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
-.w2 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.12);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
-.w3 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.16);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
-.w4 :is(.btn,.btn-icon,.tab:not(.is-on),.chip:not(.is-on)):not(:disabled):not(.is-disabled){{background:rgba(255,255,255,.20);border:1px solid transparent;border-image:linear-gradient(135deg, var(--bline), color-mix(in oklch,var(--bline) 45%,transparent) 50%, var(--bline)) 1}}
+/* ---- candidate under review: button shadow, to make buttons float ---- */
+.s0 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:none}}
+.s1 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 1px 0 rgba(0,0,0,.45)}}
+.s2 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 2px 6px rgba(0,0,0,.4)}}
+.s3 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 6px 18px rgba(0,0,0,.5)}}
+.s4 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:2px 2px 0 rgba(0,0,0,.5)}}
+.s5 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 3px 0 rgba(0,0,0,.45)}}
 
 /* ---- review panel (not part of the UI) ---- */
 .allroles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}}
@@ -197,7 +198,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app w2" id="app">
+<div class="app s2" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -275,7 +276,7 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">色をつけないボタン（白を乗せる強さ）</span><button data-g="b" data-v="w1">白 8%（今）</button><button data-g="b" data-v="w2" class="on">白 12%</button><button data-g="b" data-v="w3">白 16%</button><button data-g="b" data-v="w4">白 20%</button>
+<span class="lab">ボタンの影</span><button data-g="s" data-v="s0">なし（今）</button><button data-g="s" data-v="s1">下に1pxの暗い線</button><button data-g="s" data-v="s2" class="on">小さくぼかした影</button><button data-g="s" data-v="s3">大きくぼかした影</button><button data-g="s" data-v="s4">硬い影（右下にずらす）</button><button data-g="s" data-v="s5">硬い影（真下にずらす）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
