@@ -102,6 +102,7 @@ body {
 /* coloured button: at most one per window. The window's role colour as a diagonal gradient,
    lighter at the top-left, hue shifted the same way as the window surface. */
 .btn-fill {
+  --btn-line: oklch(0.8 calc(var(--button-chroma) * 0.8) var(--h));   /* the frame is a vivid, light version of the role colour */
   color: #fff;
   background: linear-gradient(135deg in oklab,
     oklch(0.62 var(--button-chroma) var(--h)),
