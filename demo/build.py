@@ -179,13 +179,6 @@ html=f'''<!DOCTYPE html>
 .tmp-toggle input:checked+span{{background:oklch(.58 .16 var(--h))}} .tmp-toggle input:checked+span::after{{transform:translateX(16px)}}
 *{{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}}
 
-/* ---- candidate under review: button shadow, to make buttons float ---- */
-.s2 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 2px 6px rgba(0,0,0,.4)}}
-.u1 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 2px 6px rgba(0,0,0,.32)}}
-.u2 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 2px 6px rgba(0,0,0,.25)}}
-.u3 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 2px 6px rgba(0,0,0,.18)}}
-.u4 :is(.btn,.btn-fill,.btn-icon,.tab,.chip):not(:disabled):not(.is-disabled){{box-shadow:0 1px 4px rgba(0,0,0,.25)}}
-
 /* ---- review panel (not part of the UI) ---- */
 .allroles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}}
 .allroles .region{{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}}
@@ -197,7 +190,7 @@ html=f'''<!DOCTYPE html>
 @media (max-width:1180px){{.review{{left:auto;right:16px;bottom:16px}}}}
 .show-tmp .tmp{{outline:1px dashed #ffd60a;outline-offset:1px}}
 </style></head><body>
-<div class="app u2" id="app">
+<div class="app" id="app">
 
  <aside class="region role-gray side">
   <div class="brand"><span class="logo"></span>Helpline</div>
@@ -275,7 +268,6 @@ html=f'''<!DOCTYPE html>
 </div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
-<span class="lab">ボタンの影</span><button data-g="s" data-v="s2">今（40%）</button><button data-g="s" data-v="u1">少し薄く（32%）</button><button data-g="s" data-v="u2" class="on">薄く（25%）</button><button data-g="s" data-v="u3">かなり薄く（18%）</button><button data-g="s" data-v="u4">小さく・薄く（ずらし1px・ぼかし4px・25%）</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
 document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{{const g=b.dataset.g,a=document.getElementById("app");document.querySelectorAll(`.review button[data-g="${{g}}"]`).forEach(x=>{{x.classList.remove("on");a.classList.remove(x.dataset.v)}});b.classList.add("on");a.classList.add(b.dataset.v);}});
