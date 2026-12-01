@@ -200,7 +200,7 @@ body {
   background:var(--fill),var(--edges),var(--fill);
   background-clip:padding-box,padding-box,padding-box,border-box,border-box,border-box,border-box,border-box,border-box,border-box;
   background-origin:border-box}
-.app .region{--cl:40%} /* each corner's light runs 40% along the edge, so the middle 20% of every edge has no line */
+.app .region{--cl:60%} /* each corner's light runs 60% along the edge, so the lights overlap and the line never disappears */
 /* falloff shape: the light keeps --keep of its strength until --hold of the way, then fades out */
 .u1 .region{--keep:80%;--hold:60%} .u2 .region{--keep:95%;--hold:75%} .u3 .region{--keep:95%;--hold:75%;--pk:oklch(.6 calc(var(--button-chroma) * .55) var(--h))}
 .mA .region{--fill:linear-gradient(transparent,transparent),linear-gradient(transparent,transparent),linear-gradient(135deg, oklch(.29 var(--c) calc(var(--h) - 20)), oklch(.25 var(--c) calc(var(--h) + 20)))}
