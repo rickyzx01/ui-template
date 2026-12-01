@@ -21,18 +21,20 @@
 }
 
 /* ================= roles ================= */
-/* One role = one hue. A role sets: --r-base (window surface), --r-glow (a light tint of the role colour),
-   --h and --button-chroma (coloured button). Gray is the common role and the default. */
-:root, .role-gray { --h: 0; --button-chroma: 0; --r-base: oklch(0.37 0 0); --r-glow: oklch(0.88 0 0); } /* グレー */
-.role-red    { --h: 20; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 20); --r-glow: oklch(0.72 0.15 20); } /* 赤 */
-.role-orange { --h: 55; --button-chroma: 0.16; --r-base: oklch(0.37 0.0368 55); --r-glow: oklch(0.8 0.1 55); } /* オレンジ */
-.role-yellow { --h: 100; --button-chroma: 0.16; --r-base: oklch(0.37 0.0416 100); --r-glow: oklch(0.88 0.14 100); } /* 黄 */
-.role-lime   { --h: 128; --button-chroma: 0.16; --r-base: oklch(0.37 0.04 128); --r-glow: oklch(0.8 0.1 128); } /* 黄緑 */
-.role-green  { --h: 150; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 150); --r-glow: oklch(0.8 0.1 150); } /* 緑 */
-.role-sky    { --h: 205; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 205); --r-glow: oklch(0.8 0.1 205); } /* 水色 */
-.role-blue   { --h: 262; --button-chroma: 0.16; --r-base: oklch(0.37 0.0288 262); --r-glow: oklch(0.8 0.1 262); } /* 青 */
-.role-purple { --h: 305; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 305); --r-glow: oklch(0.8 0.1 305); } /* 紫 */
-.role-pink   { --h: 340; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 340); --r-glow: oklch(0.8 0.11 340); } /* ピンク */
+/* One role = one hue. A role sets --h (hue), --button-chroma (strength of the role colour; 0 for gray)
+   and --r-glow (a light version of the role colour, for lines and charts). Gray is the common role and the default.
+   Window surface: a diagonal gradient from --fill-l1 (top-left) to --fill-l2 (bottom-right), shifting the hue by --fill-shift. */
+:root, .role-gray, .role-red, .role-orange, .role-yellow, .role-lime, .role-green, .role-sky, .role-blue, .role-purple, .role-pink { --fill-shift: 30; --fill-l1: 0.29; --fill-l2: 0.21; --fill-c: 0.4; }
+:root, .role-gray { --h: 0; --button-chroma: 0; --r-glow: oklch(0.88 0 0); } /* グレー */
+.role-red { --h: 20; --button-chroma: 0.16; --r-glow: oklch(0.72 0.15 20); --fill-shift: -30; } /* 赤 */
+.role-orange { --h: 55; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 55); --fill-shift: -30; } /* オレンジ */
+.role-yellow { --h: 100; --button-chroma: 0.16; --r-glow: oklch(0.88 0.14 100); --fill-shift: 15; --fill-l1: 0.34; --fill-l2: 0.25; --fill-c: 0.45; } /* 黄 */
+.role-lime { --h: 128; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 128); } /* 黄緑 */
+.role-green { --h: 150; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 150); } /* 緑 */
+.role-sky { --h: 205; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 205); } /* 水色 */
+.role-blue { --h: 262; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 262); } /* 青 */
+.role-purple { --h: 305; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 305); } /* 紫 */
+.role-pink { --h: 340; --button-chroma: 0.16; --r-glow: oklch(0.8 0.11 340); } /* ピンク */
 
 /* ================= page ================= */
 body {
@@ -47,13 +49,15 @@ body {
 .text-sub { color: var(--text-sub); font-size: var(--size-sub); }
 
 /* ================= window ================= */
-/* Surface: --fill (one layer). Outline: a 1px solid line in the role colour that is strong at the top-left and
+/* Surface: --fill (one layer, the role's diagonal gradient). Outline: a 1px solid line in the role colour that is strong at the top-left and
    bottom-right corners, half as strong at the other two, and runs unbroken all the way round.
    How it is drawn: the border is transparent; the corner lights are painted only in the 1px border area,
    on top of the window's own fill, so the line between the lights is the window colour, never the page.
    Content is not clipped, so menus and popovers can stick out. */
 .region {
-  --fill: linear-gradient(var(--r-base), var(--r-base));
+  --fill: linear-gradient(135deg in oklab,
+            oklch(var(--fill-l1) calc(var(--button-chroma) * var(--fill-c)) var(--h)),
+            oklch(var(--fill-l2) calc(var(--button-chroma) * var(--fill-c)) calc(var(--h) + var(--fill-shift))));
   --line: oklch(0.6 calc(var(--button-chroma) * 0.55) var(--h));           /* strongest part of the outline */
   --line-half: color-mix(in oklch, var(--line) 50%, transparent);          /* top-right and bottom-left corners */
   position: relative;

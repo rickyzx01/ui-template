@@ -25,18 +25,20 @@
 }
 
 /* ================= roles ================= */
-/* One role = one hue. A role sets: --r-base (window surface), --r-glow (a light tint of the role colour),
-   --h and --button-chroma (coloured button). Gray is the common role and the default. */
-:root, .role-gray { --h: 0; --button-chroma: 0; --r-base: oklch(0.37 0 0); --r-glow: oklch(0.88 0 0); } /* グレー */
-.role-red    { --h: 20; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 20); --r-glow: oklch(0.72 0.15 20); } /* 赤 */
-.role-orange { --h: 55; --button-chroma: 0.16; --r-base: oklch(0.37 0.0368 55); --r-glow: oklch(0.8 0.1 55); } /* オレンジ */
-.role-yellow { --h: 100; --button-chroma: 0.16; --r-base: oklch(0.37 0.0416 100); --r-glow: oklch(0.88 0.14 100); } /* 黄 */
-.role-lime   { --h: 128; --button-chroma: 0.16; --r-base: oklch(0.37 0.04 128); --r-glow: oklch(0.8 0.1 128); } /* 黄緑 */
-.role-green  { --h: 150; --button-chroma: 0.16; --r-base: oklch(0.37 0.0384 150); --r-glow: oklch(0.8 0.1 150); } /* 緑 */
-.role-sky    { --h: 205; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 205); --r-glow: oklch(0.8 0.1 205); } /* 水色 */
-.role-blue   { --h: 262; --button-chroma: 0.16; --r-base: oklch(0.37 0.0288 262); --r-glow: oklch(0.8 0.1 262); } /* 青 */
-.role-purple { --h: 305; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 305); --r-glow: oklch(0.8 0.1 305); } /* 紫 */
-.role-pink   { --h: 340; --button-chroma: 0.16; --r-base: oklch(0.37 0.032 340); --r-glow: oklch(0.8 0.11 340); } /* ピンク */
+/* One role = one hue. A role sets --h (hue), --button-chroma (strength of the role colour; 0 for gray)
+   and --r-glow (a light version of the role colour, for lines and charts). Gray is the common role and the default.
+   Window surface: a diagonal gradient from --fill-l1 (top-left) to --fill-l2 (bottom-right), shifting the hue by --fill-shift. */
+:root, .role-gray, .role-red, .role-orange, .role-yellow, .role-lime, .role-green, .role-sky, .role-blue, .role-purple, .role-pink { --fill-shift: 30; --fill-l1: 0.29; --fill-l2: 0.21; --fill-c: 0.4; }
+:root, .role-gray { --h: 0; --button-chroma: 0; --r-glow: oklch(0.88 0 0); } /* グレー */
+.role-red { --h: 20; --button-chroma: 0.16; --r-glow: oklch(0.72 0.15 20); --fill-shift: -30; } /* 赤 */
+.role-orange { --h: 55; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 55); --fill-shift: -30; } /* オレンジ */
+.role-yellow { --h: 100; --button-chroma: 0.16; --r-glow: oklch(0.88 0.14 100); --fill-shift: 15; --fill-l1: 0.34; --fill-l2: 0.25; --fill-c: 0.45; } /* 黄 */
+.role-lime { --h: 128; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 128); } /* 黄緑 */
+.role-green { --h: 150; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 150); } /* 緑 */
+.role-sky { --h: 205; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 205); } /* 水色 */
+.role-blue { --h: 262; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 262); } /* 青 */
+.role-purple { --h: 305; --button-chroma: 0.16; --r-glow: oklch(0.8 0.1 305); } /* 紫 */
+.role-pink { --h: 340; --button-chroma: 0.16; --r-glow: oklch(0.8 0.11 340); } /* ピンク */
 
 /* ================= page ================= */
 body {
@@ -51,13 +53,15 @@ body {
 .text-sub { color: var(--text-sub); font-size: var(--size-sub); }
 
 /* ================= window ================= */
-/* Surface: --fill (one layer). Outline: a 1px solid line in the role colour that is strong at the top-left and
+/* Surface: --fill (one layer, the role's diagonal gradient). Outline: a 1px solid line in the role colour that is strong at the top-left and
    bottom-right corners, half as strong at the other two, and runs unbroken all the way round.
    How it is drawn: the border is transparent; the corner lights are painted only in the 1px border area,
    on top of the window's own fill, so the line between the lights is the window colour, never the page.
    Content is not clipped, so menus and popovers can stick out. */
 .region {
-  --fill: linear-gradient(var(--r-base), var(--r-base));
+  --fill: linear-gradient(135deg in oklab,
+            oklch(var(--fill-l1) calc(var(--button-chroma) * var(--fill-c)) var(--h)),
+            oklch(var(--fill-l2) calc(var(--button-chroma) * var(--fill-c)) calc(var(--h) + var(--fill-shift))));
   --line: oklch(0.6 calc(var(--button-chroma) * 0.55) var(--h));           /* strongest part of the outline */
   --line-half: color-mix(in oklch, var(--line) 50%, transparent);          /* top-right and bottom-left corners */
   position: relative;
@@ -207,11 +211,6 @@ body {
 .tmp-toggle input:checked+span{background:oklch(.58 .16 var(--h))} .tmp-toggle input:checked+span::after{transform:translateX(16px)}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 
-/* ---- candidate under review: the window surface (the outline is in the template) ---- */
-.app .region{--dir:1;--mc:calc(var(--button-chroma) * .4)}
-.app :is(.role-red,.role-orange,.role-yellow).region{--dir:-1}
-.app .region{--fill:linear-gradient(135deg in oklab, oklch(.29 var(--mc) var(--h)), oklch(.21 var(--mc) calc(var(--h) + var(--dir) * 30)))}
-
 /* ---- review panel (not part of the UI) ---- */
 .allroles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .allroles .region{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}
@@ -281,7 +280,7 @@ body {
    <div class="team tmp"><span class="av">佐</span><div class="lines" style="flex:1"><span>佐藤</span><span class="text-sub">4件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">田</span><div class="lines" style="flex:1"><span>田中</span><span class="text-sub">3件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">鈴</span><div class="lines" style="flex:1"><span>鈴木</span><span class="text-sub">2件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">高</span><div class="lines" style="flex:1"><span>高橋</span><span class="text-sub">休憩中</span></div><label class="tmp-toggle tmp"><input type="checkbox" ><span></span></label></div><div class="team tmp"><span class="av">伊</span><div class="lines" style="flex:1"><span>伊藤</span><span class="text-sub">3件対応中</span></div><label class="tmp-toggle tmp"><input type="checkbox" checked><span></span></label></div><div class="team tmp"><span class="av">渡</span><div class="lines" style="flex:1"><span>渡辺</span><span class="text-sub">オフライン</span></div><label class="tmp-toggle tmp"><input type="checkbox" ><span></span></label></div>
    </div>
   </section>
-  <div class="allroles"><div class="text-sub" style="grid-column:1/-1">確認用：役割の色10種（画面の一部ではありません）</div><section class="region role-gray"><div class="region-title">グレー</div><p class="text-sub">role-gray</p><button class="btn-fill">ボタン</button></section><section class="region role-red"><div class="region-title">赤</div><p class="text-sub">role-red</p><button class="btn-fill">ボタン</button></section><section class="region role-orange"><div class="region-title">オレンジ</div><p class="text-sub">role-orange</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow"><div class="region-title">黄</div><p class="text-sub">role-yellow</p><button class="btn-fill">ボタン</button></section><section class="region role-lime"><div class="region-title">黄緑</div><p class="text-sub">role-lime</p><button class="btn-fill">ボタン</button></section><section class="region role-green"><div class="region-title">緑</div><p class="text-sub">role-green</p><button class="btn-fill">ボタン</button></section><section class="region role-sky"><div class="region-title">水色</div><p class="text-sub">role-sky</p><button class="btn-fill">ボタン</button></section><section class="region role-blue"><div class="region-title">青</div><p class="text-sub">role-blue</p><button class="btn-fill">ボタン</button></section><section class="region role-purple"><div class="region-title">紫</div><p class="text-sub">role-purple</p><button class="btn-fill">ボタン</button></section><section class="region role-pink"><div class="region-title">ピンク</div><p class="text-sub">role-pink</p><button class="btn-fill">ボタン</button></section><div class="text-sub" style="grid-column:1/-1;margin-top:8px">確認用：黄色の候補</div><section class="region role-yellow" style="--fill:linear-gradient(135deg in oklab, oklch(.29 calc(var(--button-chroma) * .4) 100), oklch(.21 calc(var(--button-chroma) * .4) calc(100 + -30)))"><div class="region-title">黄 1</div><p class="text-sub">今（オレンジ側へずらす）</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow" style="--fill:linear-gradient(135deg in oklab, oklch(.29 calc(var(--button-chroma) * .4) 100), oklch(.21 calc(var(--button-chroma) * .4) calc(100 + 0)))"><div class="region-title">黄 2</div><p class="text-sub">ずらさない（1色）</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow" style="--fill:linear-gradient(135deg in oklab, oklch(.29 calc(var(--button-chroma) * .4) 100), oklch(.21 calc(var(--button-chroma) * .4) calc(100 + 15)))"><div class="region-title">黄 3</div><p class="text-sub">黄緑側へ少しずらす</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow" style="--fill:linear-gradient(135deg in oklab, oklch(.34 calc(var(--button-chroma) * .4) 100), oklch(.25 calc(var(--button-chroma) * .4) calc(100 + 0)))"><div class="region-title">黄 4</div><p class="text-sub">1色・明るめ</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow" style="--fill:linear-gradient(135deg in oklab, oklch(.29 calc(var(--button-chroma) * .6) 100), oklch(.21 calc(var(--button-chroma) * .6) calc(100 + 0)))"><div class="region-title">黄 5</div><p class="text-sub">1色・鮮やかめ</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow" style="--fill:linear-gradient(135deg in oklab, oklch(.34 calc(var(--button-chroma) * .45) 100), oklch(.25 calc(var(--button-chroma) * .45) calc(100 + 15)))"><div class="region-title">黄 6</div><p class="text-sub">黄緑側へ・明るめ</p><button class="btn-fill">ボタン</button></section></div>
+  <div class="allroles"><div class="text-sub" style="grid-column:1/-1">確認用：役割の色10種（画面の一部ではありません）</div><section class="region role-gray"><div class="region-title">グレー</div><p class="text-sub">role-gray</p><button class="btn-fill">ボタン</button></section><section class="region role-red"><div class="region-title">赤</div><p class="text-sub">role-red</p><button class="btn-fill">ボタン</button></section><section class="region role-orange"><div class="region-title">オレンジ</div><p class="text-sub">role-orange</p><button class="btn-fill">ボタン</button></section><section class="region role-yellow"><div class="region-title">黄</div><p class="text-sub">role-yellow</p><button class="btn-fill">ボタン</button></section><section class="region role-lime"><div class="region-title">黄緑</div><p class="text-sub">role-lime</p><button class="btn-fill">ボタン</button></section><section class="region role-green"><div class="region-title">緑</div><p class="text-sub">role-green</p><button class="btn-fill">ボタン</button></section><section class="region role-sky"><div class="region-title">水色</div><p class="text-sub">role-sky</p><button class="btn-fill">ボタン</button></section><section class="region role-blue"><div class="region-title">青</div><p class="text-sub">role-blue</p><button class="btn-fill">ボタン</button></section><section class="region role-purple"><div class="region-title">紫</div><p class="text-sub">role-purple</p><button class="btn-fill">ボタン</button></section><section class="region role-pink"><div class="region-title">ピンク</div><p class="text-sub">role-pink</p><button class="btn-fill">ボタン</button></section></div>
  </main>
 
  <section class="region role-purple chat-win">
