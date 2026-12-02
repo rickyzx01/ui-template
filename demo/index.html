@@ -296,6 +296,11 @@ body:not([data-page="dash"]) #app{display:none}
 .ph-list{flex:1;min-height:0;padding:0;display:flex;flex-direction:column}
 .ph-list .region-scroll{flex:1;min-height:0}
 
+/* ---- review: darker window surface (template keeps its values; this only previews) ---- */
+.dk1 .region{--fill:linear-gradient(135deg in oklab, oklch(calc(var(--fill-l1) - .05) calc(var(--button-chroma) * var(--fill-c)) var(--h)), oklch(calc(var(--fill-l2) - .05) calc(var(--button-chroma) * var(--fill-c)) calc(var(--h) + var(--fill-shift))))}
+.dk2 .region{--fill:linear-gradient(135deg in oklab, oklch(calc(var(--fill-l1) - .09) calc(var(--button-chroma) * var(--fill-c)) var(--h)), oklch(calc(var(--fill-l2) - .09) calc(var(--button-chroma) * var(--fill-c)) calc(var(--h) + var(--fill-shift))))}
+.dk3 .region{--fill:linear-gradient(135deg in oklab, oklch(calc(var(--fill-l1) - .09) calc(var(--button-chroma) * var(--fill-c) * .7) var(--h)), oklch(calc(var(--fill-l2) - .09) calc(var(--button-chroma) * var(--fill-c) * .7) calc(var(--h) + var(--fill-shift))))}
+
 /* ---- review panel (not part of the UI) ---- */
 .allroles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .allroles .region{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}
@@ -425,6 +430,7 @@ body:not([data-page="dash"]) #app{display:none}
 </div></div>
 
 <details class="review" open><summary>確認用（画面の一部ではありません）</summary><div class="opts">
+<span class="lab">面の暗さ</span><button data-d="" class="on">今</button><button data-d="dk1">暗め</button><button data-d="dk2">かなり暗め</button><button data-d="dk3">かなり暗め・色も控えめ</button>
 <span class="lab">サンプル画面</span><button data-p="dash" class="on">ダッシュボード</button><button data-p="inbox">受信箱（3列）</button><button data-p="settings">設定（1枚の長いウィンドウ）</button><button data-p="kanban">カンバン（横スクロール）</button><button data-p="chat">チャット</button><button data-p="editor">文書エディタ</button><button data-p="phone">スマホ幅</button>
 <span class="lab"></span><button id="tg">仮の部分に点線</button></div></details>
 <script>
@@ -432,6 +438,7 @@ document.querySelectorAll(".review button[data-g]").forEach(b=>b.onclick=()=>{co
 if(innerWidth<1180)document.querySelector(".review").open=false;
 document.getElementById("tg").onclick=e=>{e.target.classList.toggle("on",document.body.classList.toggle("show-tmp"))};
 document.body.dataset.page="dash";
+document.querySelectorAll(".review button[data-d]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".review button[data-d]").forEach(x=>{x.classList.remove("on");if(x.dataset.d)document.body.classList.remove(x.dataset.d)});b.classList.add("on");if(b.dataset.d)document.body.classList.add(b.dataset.d);});
 document.querySelectorAll(".review button[data-p]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".review button[data-p]").forEach(x=>x.classList.remove("on"));b.classList.add("on");document.body.dataset.page=b.dataset.p;scrollTo(0,0);});
 document.querySelectorAll(".tr input").forEach(c=>c.onchange=()=>{c.closest(".tr").classList.toggle("is-sel",c.checked);document.querySelector(".selinfo").textContent=document.querySelectorAll(".tr input:checked").length+"件を選択中"});
 </script>
